@@ -1,16 +1,29 @@
 [project]
-requires = [ "nodejs-24" ]
+sub_id = "55ad5d9c"
+name = "chaoxing-login"
+requires = ["nodejs-24"]
+project_type = "web"
+version = "0.0.35"
 template = "nextjs"
-version = "0.0.27"
-appliedPatches = [ ]
+appliedPatches = []
+
+[preview]
+preview_enable = "enabled"
 
 [dev]
-build = [ "bash", "./scripts/prepare.sh" ]
-run = [ "bash", "./scripts/dev.sh" ]
-validate = [ "bash", "./scripts/validate.sh" ]
-deps = [ "git" ]
+build = ["bash", "./scripts/prepare.sh"]
+run = ["bash", "./scripts/dev.sh"]
+validate = ["bash", "./scripts/validate.sh"]
+deps = ["git"]
 
 [deploy]
-build = [ "bash", "./scripts/build.sh" ]
-run = [ "bash", "./scripts/start.sh" ]
-deps = [ "git" ]
+build = ["bash", "./scripts/build.sh"]
+run = ["bash", "./scripts/start.sh"]
+deps = ["git"]
+
+[deploy.profile]
+kind = "service"
+flavor = "web"
+
+[subprojects]
+path = ["."]

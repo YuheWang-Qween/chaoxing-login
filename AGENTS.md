@@ -63,3 +63,28 @@
 
 - 模板默认预装核心组件库 `shadcn/ui`，位于`src/components/ui/`目录下
 - Next.js 项目**必须默认**采用 shadcn/ui 组件、风格和规范，**除非用户指定用其他的组件和规范。**
+
+## 外部服务依赖
+
+- **Supabase**：项目使用 Supabase 做认证和数据存储，需要配置以下环境变量：
+  - `COZE_SUPABASE_URL`：Supabase 项目 URL
+  - `COZE_SUPABASE_ANON_KEY`：Supabase 匿名 Key
+  - `COZE_SUPABASE_SERVICE_ROLE_KEY`（可选）：服务端 Role Key
+- **超星 OAuth**：需要配置 `CHAOXING_APPID`、`CHAOXING_SECRET`、`CHAOXING_FIDS`、`CHAOXING_REDIRECT_URI`（见 `.env.example`）
+
+## 预览与运行
+
+- **预览脚本**：`scripts/dev.sh`（开发模式，tsx watch）→ 从 `.preview` 读取端口，绑定 `0.0.0.0`
+- **构建脚本**：`scripts/build.sh`（next build + tsup 打包 server）
+- **生产启动**：`scripts/start.sh`（node dist/server.js）
+- **自定义 Server**：`src/server.ts` 是自定义 HTTP 入口，使用 `http.createServer` + Next.js request handler
+- 预览需配置 Supabase 环境变量，否则页面返回 500
+
+## 关键入口
+
+- `src/server.ts`：自定义服务端入口（HTTP server + Next.js）
+- `src/proxy.ts`：请求代理中间件
+- `src/app/page.tsx`：首页（登录/用户信息）
+- `src/app/api/`：API 路由
+- `src/lib/supabase-client.ts`：Supabase 客户端封装
+- `src/lib/supabase-ssr.ts`：Supabase SSR 会话管理

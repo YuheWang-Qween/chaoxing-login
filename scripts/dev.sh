@@ -1,34 +1,18 @@
 #!/bin/bash
 set -Eeuo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_DIR"
 
-PORT=5000
-COZE_WORKSPACE_PATH="${COZE_WORKSPACE_PATH:-$(pwd)}"
-DEPLOY_RUN_PORT="${DEPLOY_RUN_PORT:-${PORT}}"
+# 从 .preview 读取 expose_port，读取不到 fallback 5000
+EXPOSE_PORT=$(awk -F '[ =]+' '/^expose_port/ {gsub(/[^0-9]/, "", $2); print $2; exit}' .preview 2>/dev/null || echo 5000)
+export PORT="$EXPOSE_PORT"
+export HOSTNAME="0.0.0.0"
 
+# 清理残留（绝不碰 9000）
+fuser -k "${EXPOSE_PORT}/tcp" 2>/dev/null || true
+sleep 1
 
-cd "${COZE_WORKSPACE_PATH}"
-
-kill_port_if_listening() {
-    local pids
-    pids=$(ss -H -lntp 2>/dev/null | awk -v port="${DEPLOY_RUN_PORT}" '$4 ~ ":"port"$"' | grep -o 'pid=[0-9]*' | cut -d= -f2 | paste -sd' ' - || true)
-    if [[ -z "${pids}" ]]; then
-      echo "Port ${DEPLOY_RUN_PORT} is free."
-      return
-    fi
-    echo "Port ${DEPLOY_RUN_PORT} in use by PIDs: ${pids} (SIGKILL)"
-    echo "${pids}" | xargs -I {} kill -9 {}
-    sleep 1
-    pids=$(ss -H -lntp 2>/dev/null | awk -v port="${DEPLOY_RUN_PORT}" '$4 ~ ":"port"$"' | grep -o 'pid=[0-9]*' | cut -d= -f2 | paste -sd' ' - || true)
-    if [[ -n "${pids}" ]]; then
-      echo "Warning: port ${DEPLOY_RUN_PORT} still busy after SIGKILL, PIDs: ${pids}"
-    else
-      echo "Port ${DEPLOY_RUN_PORT} cleared."
-    fi
-}
-
-echo "Clearing port ${DEPLOY_RUN_PORT} before start."
-kill_port_if_listening
-echo "Starting HTTP service on port ${DEPLOY_RUN_PORT} for dev..."
-
-PORT=${DEPLOY_RUN_PORT} pnpm tsx watch src/server.ts
+echo "Starting dev server on 0.0.0.0:${EXPOSE_PORT}..."
+exec pnpm tsx watch src/server.ts
