@@ -1,12 +1,13 @@
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { JoinTaskButton } from '@/components/join-task-button';
 import { getChaptersWithPoints, getTask, listStudentProjects } from '@/lib/data';
 import { getServerSession } from '@/lib/session';
-import { BookOpen, CheckCircle2, Users, Target, ListChecks } from 'lucide-react';
+import { STUDENT_VIEW_COOKIE, isStudentViewCookie } from '@/lib/student-view';
+import { BookOpen, CheckCircle2, Users, Target, ListChecks, ArrowRight } from 'lucide-react';
 
 export const metadata = { title: '任务详情' };
 
@@ -16,13 +17,18 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   if (!task) notFound();
 
   const session = (await getServerSession())!;
+  const studentView =
+    session.profile.role === 'teacher' &&
+    isStudentViewCookie((await cookies()).get(STUDENT_VIEW_COOKIE)?.value);
+  const canJoin = session.profile.role === 'student' || studentView;
+
   const chapters = await getChaptersWithPoints();
   const knowledgeTitles = task.knowledgeScope
     .map((code) => chapters.flatMap((c) => c.points).find((p) => p.code === code)?.title ?? code)
     .filter(Boolean);
 
   let joinedProjectId: string | null = null;
-  if (session.profile.role === 'student') {
+  if (canJoin) {
     const projects = await listStudentProjects(session.userId);
     joinedProjectId = projects.find((p) => p.taskId === task.id)?.id ?? null;
   }
@@ -36,8 +42,8 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 lg:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Badge variant="secondary">{task.scene}</Badge>
             {task.deadline ? (
@@ -52,7 +58,26 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
             面向用户：{task.targetUsers}
           </p>
         </div>
+
+        {canJoin ? (
+          joinedProjectId ? (
+            <a href={`/workshop/${joinedProjectId}`} className="shrink-0">
+              <Button size="lg">
+                继续做这个项目
+                <ArrowRight className="ml-1 h-4 w-4" />
+              </Button>
+            </a>
+          ) : (
+            <div className="shrink-0">
+              <JoinTaskButton taskId={task.id} />
+            </div>
+          )
+        ) : null}
       </div>
+
+      {canJoin && joinedProjectId ? (
+        <p className="mt-1 text-right text-xs text-muted-foreground">你已经领取过这个任务了</p>
+      ) : null}
 
       <div className="mt-6 grid gap-4">
         {sections.map((s) => (
@@ -127,21 +152,23 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
         ) : null}
       </div>
 
-      <Separator className="my-6" />
-
-      {session.profile.role === 'teacher' ? (
-        <p className="text-sm text-muted-foreground">
-          教师身份无需领取任务。可在工作台中查看学生的完成情况。
-        </p>
-      ) : joinedProjectId ? (
-        <div className="flex items-center gap-3">
-          <a href={`/workshop/${joinedProjectId}`}>
-            <Button size="lg">继续这个项目</Button>
-          </a>
-          <span className="text-sm text-muted-foreground">你已经领取过这个任务了</span>
+      {canJoin ? (
+        <div className="mt-6 flex justify-center">
+          {joinedProjectId ? (
+            <a href={`/workshop/${joinedProjectId}`}>
+              <Button size="lg" variant="outline">
+                回到我的项目工坊
+                <ArrowRight className="ml-1 h-4 w-4" />
+              </Button>
+            </a>
+          ) : (
+            <JoinTaskButton taskId={task.id} />
+          )}
         </div>
       ) : (
-        <JoinTaskButton taskId={task.id} />
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          教师身份无需领取任务。可在工作台中查看学生的完成情况。
+        </p>
       )}
     </div>
   );

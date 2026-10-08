@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { listPublishedTasks } from '@/lib/data';
+import { ArrowRight } from 'lucide-react';
 
 export const metadata = { title: '项目广场' };
 
@@ -41,6 +42,10 @@ export default async function SquarePage() {
                   <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
                     <span>面向：{task.targetUsers}</span>
                     <span>{new Date(task.createdAt).toLocaleDateString('zh-CN')}</span>
+                  </div>
+                  <div className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-[#3e5c82]">
+                    查看任务并领取
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </div>
                 </CardContent>
               </Card>
