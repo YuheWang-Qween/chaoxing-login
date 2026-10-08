@@ -2,30 +2,6 @@ export type Role = 'student' | 'teacher';
 
 export type ProjectStatus = 'idea' | 'analysis' | 'build' | 'submitted' | 'graded';
 
-export interface ChapterInfo {
-  id: string;
-  chapterNo: number;
-  title: string;
-  description: string | null;
-  isUnlocked: boolean;
-}
-
-export interface KnowledgePointInfo {
-  id: string;
-  chapterId: string;
-  code: string;
-  title: string;
-  concept: string;
-  plainExplanation: string;
-  thinkingSkill: string;
-  eduCase: string;
-  nodeType: string | null;
-}
-
-export interface ChapterWithPoints extends ChapterInfo {
-  points: KnowledgePointInfo[];
-}
-
 export interface TaskInfo {
   id: string;
   title: string;

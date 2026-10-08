@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { LLMClient, Config, HeaderUtils } from 'coze-coding-dev-sdk';
 import { loadProjectContext, requireStudentOwner } from '@/lib/api-helpers';
-import { getChaptersWithPoints, getLatestIdea, listAiMessages } from '@/lib/data';
+import { getLatestIdea, listAiMessages } from '@/lib/data';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,10 +11,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const denied = requireStudentOwner(ctx);
   if (denied) return denied;
 
-  const [idea, history, chapters] = await Promise.all([
+  const [idea, history] = await Promise.all([
     getLatestIdea(id),
     listAiMessages(id),
-    getChaptersWithPoints(),
   ]);
   if (!idea) {
     return NextResponse.json({ error: '请先提交构想，再生成需求草稿' }, { status: 400 });
@@ -26,20 +25,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .map((m) => `${m.role === 'assistant' ? '导师' : '学生'}：${m.content}`)
     .join('\n');
 
-  const unlockedList = chapters
-    .filter((c) => c.isUnlocked)
-    .map((c) => `${c.title}：${c.points.map((p) => p.title).join('、')}`)
-    .join('\n');
-
-  const prompt = `基于以下信息，为学生起草一份教育小产品的需求清单。要求功能必须能用已解锁的编程知识（输入输出、变量、运算、条件判断）实现，不使用未解锁的知识。
+  const prompt = `基于以下信息，为学生起草一份教育小产品的需求清单。功能应当能通过输入输出、变量、运算、条件判断、循环或数组等基础程序设计思想，用可视化流程节点实现。
 
 【任务】${ctx.task.title}：${ctx.task.problem}
 【学生构想】${idea.content.productIdea ?? ''}
 【导师与学生的讨论】
 ${analysisChat || '（还没有讨论记录）'}
-
-【已解锁知识】
-${unlockedList}
 
 请严格输出如下 JSON（不要输出任何其他文字、不要用 markdown 代码块包裹）：
 {

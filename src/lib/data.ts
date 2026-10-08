@@ -2,7 +2,6 @@ import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import type { WFGraph } from '@/lib/workflow/engine';
 import type {
   AiMessageInfo,
-  ChapterWithPoints,
   ExecutionInfo,
   IdeaInfo,
   ProjectStatus,
@@ -51,79 +50,6 @@ function toProjectInfo(row: Record<string, unknown>): StudentProjectInfo {
     studentName: (row.student_name as string) ?? null,
     studentRole: (row.student_role as string) ?? null,
   };
-}
-
-export async function getChaptersWithPoints(): Promise<ChapterWithPoints[]> {
-  const { data: textbook } = await db()
-    .from('textbooks')
-    .select('id')
-    .eq('is_active', true)
-    .limit(1)
-    .maybeSingle();
-  if (!textbook) return [];
-
-  const { data: chapters } = await db()
-    .from('chapters')
-    .select('id, chapter_no, title, description, is_unlocked')
-    .eq('textbook_id', textbook.id)
-    .order('sort_order', { ascending: true });
-  if (!chapters) return [];
-
-  const { data: points } = await db()
-    .from('knowledge_points')
-    .select('id, chapter_id, code, title, concept, plain_explanation, thinking_skill, edu_case, node_type')
-    .order('sort_order', { ascending: true });
-
-  const pointMap = new Map<string, KnowledgePointRow[]>();
-  for (const p of points ?? []) {
-    const list = pointMap.get(String(p.chapter_id)) ?? [];
-    list.push(p);
-    pointMap.set(String(p.chapter_id), list);
-  }
-
-  return (chapters as ChapterRow[]).map((c) => ({
-    id: String(c.id),
-    chapterNo: c.chapter_no,
-    title: c.title,
-    description: (c.description as string) ?? null,
-    isUnlocked: Boolean(c.is_unlocked),
-    points: (pointMap.get(String(c.id)) ?? []).map((p) => ({
-      id: String(p.id),
-      chapterId: String(p.chapter_id),
-      code: p.code,
-      title: p.title,
-      concept: p.concept,
-      plainExplanation: p.plain_explanation,
-      thinkingSkill: p.thinking_skill,
-      eduCase: p.edu_case,
-      nodeType: (p.node_type as string) ?? null,
-    })),
-  }));
-}
-
-interface ChapterRow {
-  id: string;
-  chapter_no: number;
-  title: string;
-  description: string | null;
-  is_unlocked: boolean;
-}
-
-interface KnowledgePointRow {
-  id: string;
-  chapter_id: string;
-  code: string;
-  title: string;
-  concept: string;
-  plain_explanation: string;
-  thinking_skill: string;
-  edu_case: string;
-  node_type: string | null;
-}
-
-export function unlockedChapterMax(chapters: ChapterWithPoints[]): number {
-  const unlocked = chapters.filter((c) => c.isUnlocked).map((c) => c.chapterNo);
-  return unlocked.length > 0 ? Math.max(...unlocked) : 0;
 }
 
 export async function listPublishedTasks(): Promise<TaskInfo[]> {

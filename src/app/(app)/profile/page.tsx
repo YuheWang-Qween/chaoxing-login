@@ -4,7 +4,6 @@ import UserAvatar from '@/components/user-avatar';
 import {
   listStudentProjects,
   listLearningEvents,
-  getChaptersWithPoints,
 } from '@/lib/data';
 
 export const metadata = { title: '学习档案' };
@@ -37,15 +36,13 @@ export default async function ProfilePage() {
   const session = (await getServerSession())!;
   const isTeacher = session.profile.role === 'teacher';
 
-  const [projects, events, chapters] = await Promise.all([
+  const [projects, events] = await Promise.all([
     listStudentProjects(session.userId),
     isTeacher ? Promise.resolve([]) : listLearningEvents(session.userId, 30),
-    getChaptersWithPoints(),
   ]);
 
   const submitted = projects.filter((p) => ['submitted', 'graded'].includes(p.status)).length;
   const graded = projects.filter((p) => p.status === 'graded').length;
-  const unlockedCount = chapters.filter((c) => c.isUnlocked).length;
 
   return (
     <div className="mx-auto max-w-4xl p-6">
@@ -74,12 +71,11 @@ export default async function ProfilePage() {
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-3 gap-3">
         {[
           { label: '参与项目', value: projects.length },
           { label: '已提交', value: submitted },
           { label: '已获评价', value: graded },
-          { label: '解锁知识', value: `${unlockedCount}/${chapters.length}` },
         ].map((stat) => (
           <div key={stat.label} className="rounded-xl border border-slate-200 bg-white p-4">
             <div className="text-xl font-semibold text-[#3e5c82]">{stat.value}</div>

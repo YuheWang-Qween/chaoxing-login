@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import { loadProjectContext, requireStudentOwner } from '@/lib/api-helpers';
-import {
-  getChaptersWithPoints,
-  getCurrentGraph,
-  logLearningEvent,
-  unlockedChapterMax,
-} from '@/lib/data';
+import { getCurrentGraph, logLearningEvent } from '@/lib/data';
 import { executeGraph, type WFGraph } from '@/lib/workflow/engine';
 import { validateGraph } from '@/lib/workflow/validator';
 
@@ -26,19 +21,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: '还没有可执行的任务流' }, { status: 400 });
   }
 
-  const chapters = await getChaptersWithPoints();
-  const unlockedMax = unlockedChapterMax(chapters);
   const wfGraph = current.graph as unknown as WFGraph;
-
-  // 教学进度后端二次校验：未解锁知识的节点不允许执行
-  const knowledgeErrors = validateGraph(wfGraph, unlockedMax).filter(
-    (i) => i.level === 'error' && i.message.includes('还没有解锁'),
-  );
-  if (knowledgeErrors.length > 0) {
-    return NextResponse.json(
-      { error: knowledgeErrors[0].message },
-      { status: 403 },
-    );
+  const validationErrors = validateGraph(wfGraph).filter((issue) => issue.level === 'error');
+  if (validationErrors.length > 0) {
+    return NextResponse.json({ error: validationErrors[0].message }, { status: 400 });
   }
 
   const result = executeGraph(wfGraph, inputs);

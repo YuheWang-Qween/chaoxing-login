@@ -70,7 +70,7 @@ export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
         {mode === 'student' ? (
           <div>
             <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-              使用超星账号一键登录，开始你的项目式学习之旅。系统将根据你的课程进度自动解锁对应的编程知识节点。
+              使用超星账号一键登录，领取真实场景任务，通过可视化流程完成教育产品创作。
             </p>
             <Button className="w-full" size="lg" onClick={studentLogin}>
               超星账号登录
@@ -79,7 +79,7 @@ export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
         ) : (
           <div>
             <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-              教师需要输入口令验证身份后，通过超星账号登录教师工作台：发布项目任务、管理知识解锁进度、查看与评价学生作品。
+              教师需要输入口令验证身份后，通过超星账号登录教师工作台：发布项目任务、查看创作进度并评价学生作品。
             </p>
             <div className="space-y-2">
               <Label htmlFor="passcode">教师口令</Label>

@@ -1,7 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { getServerSession } from '@/lib/session';
 import {
-  getChaptersWithPoints,
   getCurrentGraph,
   getLatestIdea,
   getLatestRequirement,
@@ -9,7 +8,6 @@ import {
   getTask,
   listAiMessages,
   listExecutions,
-  unlockedChapterMax,
 } from '@/lib/data';
 import { WorkshopClient } from '@/components/workshop/workshop-client';
 
@@ -26,14 +24,13 @@ export default async function WorkshopPage({ params }: { params: Promise<{ id: s
     redirect('/projects');
   }
 
-  const [task, idea, requirement, graph, executions, aiMessages, chapters] = await Promise.all([
+  const [task, idea, requirement, graph, executions, aiMessages] = await Promise.all([
     getTask(project.taskId),
     getLatestIdea(id),
     getLatestRequirement(id),
     getCurrentGraph(id),
     listExecutions(id, 6),
     listAiMessages(id),
-    getChaptersWithPoints(),
   ]);
   if (!task) notFound();
 
@@ -46,8 +43,6 @@ export default async function WorkshopPage({ params }: { params: Promise<{ id: s
       initialGraph={graph?.graph ?? { nodes: [], edges: [] }}
       initialExecutions={executions}
       aiMessages={aiMessages}
-      chapters={chapters}
-      unlockedMax={unlockedChapterMax(chapters)}
       isTeacherView={isTeacher}
     />
   );

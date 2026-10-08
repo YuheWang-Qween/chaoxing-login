@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 const DEFAULT_RUBRIC = [
   { name: '需求理解与分解', description: '能否把真实问题拆解为清晰的输入、处理、输出环节' },
   { name: '算法与流程表达', description: '流程图逻辑是否完整、分支循环使用是否正确' },
-  { name: '知识运用', description: '能否正确运用已学知识节点完成功能' },
+  { name: '知识运用', description: '能否正确运用输入、变量、判断、循环等程序设计思想完成功能' },
   { name: '工具实现', description: '任务流搭建与运行结果是否达成任务要求' },
   { name: '创新与表达', description: '产品构思是否有想法，展示陈述是否清楚' },
 ];
@@ -54,7 +54,6 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
             .split(/[；;\n]/)
             .map((s) => s.trim())
             .filter(Boolean),
-          knowledgeScope: ['ch1-program', 'ch2-algorithm', 'ch2-flowchart', 'ch3-variable', 'ch3-io', 'ch3-operator', 'ch4-if', 'ch4-switch'],
           rubric,
         }),
       });

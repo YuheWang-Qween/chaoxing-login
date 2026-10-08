@@ -90,18 +90,24 @@
 - 角色语义：profiles.role 随登录入口每次刷新——学生端登录一律 student，教师端口令（TEACHER_PASSCODE，默认 123）登录一律 teacher，不保留旧角色
 - `src/lib/supabase-ssr.ts`：Supabase SSR 会话管理
 
+## 学生流程与知识体系解耦（重要）
+
+- 学生流程已完全脱离"章节/知识解锁"体系：知识中心页（`/knowledge`）与习题页（`/exercises`）重定向到 `/home`，导航不出现这两个入口；工坊节点全部直接可用（无锁定）；`validateGraph(graph)` 单参签名；execute/workflow 路由无解锁校验；教师中心无解锁管理 tab
+- AI 导师提示词不引用教材章节，只按"输入输出/变量/运算/条件/循环/数组"等程序设计思想组织
+- chapters/knowledge_points/exercises 等表的 schema 定义与种子数据保留（库内有历史数据，避免 drizzle push 触发删表）；`listLearningEvents` 用 `not event_type like 'exercise_%'` 过滤历史答题事件
+- AI 导师帮助等级 L1-L5 仍按讨论轮数/执行失败次数逐步解锁（这是支架机制，与知识解锁无关）
+
 ## 双数据库结构（重要）
 
 dev 预览与线上部署连**不同的 Supabase 库**，用户（如王雨荷）的账号与项目数据都在线上库：
 
 - **develop 库**（dev 预览用）：沙箱进程注入的 `COZE_SUPABASE_URL` 指向的库；种子脚本 `scripts/seed.ts` 直接写这里。
 - **product 库**（线上部署用）：只能通过 `exec_sql(env=product)` 操作（仅 SELECT/INSERT 等受限语句）。
-- **同步方法**：改种子数据后，跑 `pnpm exec tsx scripts/export-seed-sql.ts` 从 develop 库导出幂等 INSERT SQL（`/tmp/seed-product.sql`），再拆条用 exec_sql 写入 product 库。绝不能凭记忆手写 ID——章节/知识点 ID 必须以导出数据为准。
+- **同步方法**：改种子数据后，跑 `pnpm exec tsx scripts/export-seed-sql.ts` 从 develop 库导出幂等 INSERT SQL（`/tmp/seed-product.sql`），再拆条用 exec_sql 写入 product 库。绝不能凭记忆手写 ID——数据 ID 必须以导出数据为准。
 - 表结构两库一致（同一 drizzle schema 推送）；auth 用户两边独立。
 
 ## 种子数据
 
-- `src/lib/seed-content.ts`：教材、章节（知识部分）、知识点、示例任务与 `EXTRA_TASKS`（追加任务入口）
+- `src/lib/seed-content.ts`：教材、章节、知识点（库内锚点数据，UI 已不读取）、示例任务与 `EXTRA_TASKS`（追加任务入口）
 - `scripts/seed.ts`：按标题幂等写入 develop 库
 - 教材署名（书名/作者/出版社）不出现在任何 UI 与 AI 提示词中，textbooks 表数据仅作内部关联锚点
-- 习题练习模块已整体移除（页面/API/数据函数/种子数据均删）：UI 不显示"第X章"编号，章节一律称"知识部分"；schema 中 exercises/exercise_attempts 表定义保留（库里仍有历史数据，避免 drizzle push 触发删表），`listLearningEvents` 用 `not event_type like 'exercise_%'` 过滤历史答题事件

@@ -3,10 +3,8 @@ import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import { loadProjectContext, requireStudentOwner } from '@/lib/api-helpers';
 import {
   countSuccessExecutions,
-  getChaptersWithPoints,
   getCurrentGraph,
   logLearningEvent,
-  unlockedChapterMax,
 } from '@/lib/data';
 import { validateGraph } from '@/lib/workflow/validator';
 import type { WFGraph } from '@/lib/workflow/engine';
@@ -32,8 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: '还没有搭建任务流，无法提交' }, { status: 400 });
   }
 
-  const chapters = await getChaptersWithPoints();
-  const issues = validateGraph(current.graph as unknown as WFGraph, unlockedChapterMax(chapters));
+  const issues = validateGraph(current.graph as unknown as WFGraph);
   const errors = issues.filter((i) => i.level === 'error');
   if (errors.length > 0) {
     return NextResponse.json(
