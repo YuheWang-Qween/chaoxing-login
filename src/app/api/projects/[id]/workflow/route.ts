@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import { loadProjectContext, requireStudentOwner } from '@/lib/api-helpers';
-import { getChaptersWithPoints, logLearningEvent, unlockedChapterMax } from '@/lib/data';
+import { logLearningEvent } from '@/lib/data';
 import { validateGraph } from '@/lib/workflow/validator';
 import type { WFGraph } from '@/lib/workflow/engine';
 
@@ -23,20 +23,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const wfGraph = graph as unknown as WFGraph;
-  const chapters = await getChaptersWithPoints();
-  const unlockedMax = unlockedChapterMax(chapters);
-  const issues = validateGraph(wfGraph, unlockedMax);
-  const errors = issues.filter((i) => i.level === 'error');
-
-  const knowledgeBlocked = errors.filter((i) =>
-    i.message.includes('还没有解锁'),
-  );
-  if (knowledgeBlocked.length > 0) {
-    return NextResponse.json(
-      { error: knowledgeBlocked[0].message, issues },
-      { status: 403 },
-    );
-  }
+  const issues = validateGraph(wfGraph);
 
   const db = getSupabaseAdminClient();
   const { data: current } = await db

@@ -114,9 +114,6 @@ export function CanvasNode({ data, selected }: NodeProps<WorkflowNode>) {
       <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
         <span className="h-2 w-2 shrink-0 rounded-full bg-[#3e5c82]" />
         <span className="truncate text-sm font-medium text-slate-800">{data.name}</span>
-        {data.nodeType !== 'start' && data.nodeType !== 'end' && (
-          <span className="ml-auto shrink-0 text-[10px] text-slate-400">第{def?.chapterNo}章</span>
-        )}
       </div>
       <div className="px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-600">
         {summary || <span className="text-slate-400">无参数</span>}

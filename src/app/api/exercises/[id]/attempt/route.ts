@@ -24,23 +24,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const db = getSupabaseAdminClient();
   const { data: exercise } = await db
     .from('exercises')
-    .select('id, chapter_id, answer, explanation')
+    .select('id, answer, explanation')
     .eq('id', id)
     .maybeSingle();
   if (!exercise) return NextResponse.json({ error: '习题不存在' }, { status: 404 });
-
-  // 教学进度后端二次校验：未解锁章节的习题不允许作答
-  const { data: chapter } = await db
-    .from('chapters')
-    .select('is_unlocked, chapter_no')
-    .eq('id', exercise.chapter_id)
-    .maybeSingle();
-  if (!chapter || !chapter.is_unlocked) {
-    return NextResponse.json(
-      { error: '这一章还没有解锁，先去知识中心学习已解锁的章节吧' },
-      { status: 403 },
-    );
-  }
 
   const isCorrect = answer === String(exercise.answer).trim();
   const { error: insertError } = await db.from('exercise_attempts').insert({

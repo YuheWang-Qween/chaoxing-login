@@ -4,7 +4,6 @@ import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import { loadProjectContext, requireStudentOwner } from '@/lib/api-helpers';
 import {
   countFailedExecutions,
-  getChaptersWithPoints,
   getCurrentGraph,
   getLatestIdea,
   getLatestRequirement,
@@ -42,11 +41,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return Response.json({ error: '内容过长，请精简后再发送' }, { status: 400 });
   }
 
-  const [idea, requirement, graph, chapters, history, failedExecutions] = await Promise.all([
+  const [idea, requirement, graph, history, failedExecutions] = await Promise.all([
     getLatestIdea(id),
     getLatestRequirement(id),
     getCurrentGraph(id),
-    getChaptersWithPoints(),
     listAiMessages(id),
     countFailedExecutions(id),
   ]);
@@ -70,7 +68,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       idea,
       requirement,
       graph: graph ? (graph.graph as unknown as WFGraph) : null,
-      chapters,
       phase,
     },
     level,

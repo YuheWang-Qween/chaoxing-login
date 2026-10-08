@@ -23,7 +23,6 @@ import {
   ChevronDown,
   ChevronUp,
   History,
-  Lock,
   Play,
   Plus,
   Save,
@@ -54,7 +53,6 @@ export interface BuildPhaseProps {
   requirement: RequirementInfo | null;
   initialGraph: WFGraph;
   aiMessages: AiMessageInfo[];
-  unlockedMax: number;
   readOnly: boolean;
   initialExecutions: ExecutionInfo[];
   onSubmitClick: () => void;
@@ -97,7 +95,6 @@ function BuildPhaseInner({
   requirement,
   initialGraph,
   aiMessages,
-  unlockedMax,
   readOnly,
   initialExecutions,
   onSubmitClick,
@@ -189,7 +186,7 @@ function BuildPhaseInner({
       return;
     }
     const timer = setTimeout(() => {
-      const next = validateGraph(graph, unlockedMax);
+      const next = validateGraph(graph);
       setIssues(next);
       const flagMap = new Map<string, 'error' | 'warning'>();
       for (const issue of next) {
@@ -214,7 +211,7 @@ function BuildPhaseInner({
       });
     }, 400);
     return () => clearTimeout(timer);
-  }, [nodes, edges, unlockedMax, wfGraph, setNodes]);
+  }, [nodes, edges, wfGraph, setNodes]);
 
   const errorIssues = issues.filter((i) => i.level === 'error');
   const warningIssues = issues.filter((i) => i.level === 'warning');
@@ -361,7 +358,7 @@ function BuildPhaseInner({
       <div className="flex min-h-0 flex-1">
         {!readOnly && (
           <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-slate-50/60 lg:flex">
-            <div className="px-3 py-2.5 text-xs font-medium text-slate-500">知识节点（按学习进度解锁）</div>
+            <div className="px-3 py-2.5 text-xs font-medium text-slate-500">流程节点</div>
             {paletteGroups.map((group) => (
               <div key={group.category} className="px-2 pb-2">
                 <div className="px-1 pb-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
@@ -369,29 +366,18 @@ function BuildPhaseInner({
                 </div>
                 <div className="space-y-1">
                   {group.defs.map((def) => {
-                    const locked = def.chapterNo > unlockedMax;
                     return (
                       <button
                         key={def.type}
                         type="button"
-                        disabled={locked}
                         onClick={() => addNode(def)}
-                        className={`w-full rounded-md border px-2 py-1.5 text-left transition-colors ${
-                          locked
-                            ? 'cursor-not-allowed border-slate-200 bg-slate-100/60 opacity-60'
-                            : 'border-slate-200 bg-white hover:border-[#3e5c82] hover:bg-[#3e5c82]/5'
-                        }`}
-                        title={locked ? `学习到教材第${def.chapterNo}章后解锁` : def.description}
+                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-left transition-colors hover:border-[#3e5c82] hover:bg-[#3e5c82]/5"
+                        title={def.description}
                       >
                         <div className="flex items-center justify-between">
-                          <span className={`text-xs font-medium ${locked ? 'text-slate-400' : 'text-slate-700'}`}>
+                          <span className="text-xs font-medium text-slate-700">
                             {def.name}
                           </span>
-                          {locked ? (
-                            <Lock className="h-3 w-3 text-slate-400" />
-                          ) : (
-                            <span className="text-[9px] text-slate-400">第{def.chapterNo}章</span>
-                          )}
                         </div>
                       </button>
                     );

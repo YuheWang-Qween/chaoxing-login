@@ -17,8 +17,6 @@ export interface NodeTypeDef {
   type: string;
   name: string;
   category: 'basic' | 'data' | 'compute' | 'select' | 'loop' | 'extend';
-  chapterNo: number;
-  knowledgeCode: string;
   description: string;
   knowledgeHint: string;
   handles: NodeHandleDef[];
@@ -40,10 +38,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'start',
     name: '开始',
     category: 'basic',
-    chapterNo: 2,
-    knowledgeCode: 'ch2-algorithm',
     description: '任务流的起点，每个产品流程从这里开始执行。',
-    knowledgeHint: '算法都有明确的开始，对应教材第2章「算法——程序的灵魂」。',
+    knowledgeHint: '算法需要有明确的起点，任务流会从这个节点开始执行。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [],
     defaultConfig: {},
@@ -52,10 +48,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'end',
     name: '结束',
     category: 'basic',
-    chapterNo: 2,
-    knowledgeCode: 'ch2-algorithm',
     description: '任务流的终点，表示产品的一次完整交互到此结束。',
-    knowledgeHint: '算法必须在有限步骤内结束，对应教材第2章算法的有穷性。',
+    knowledgeHint: '算法应当在有限步骤内结束，这个节点表示一次完整流程执行完毕。',
     handles: [],
     configFields: [],
     defaultConfig: {},
@@ -64,10 +58,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'input',
     name: '信息输入',
     category: 'data',
-    chapterNo: 3,
-    knowledgeCode: 'ch3-io',
     description: '向产品输入一条信息，例如学生的成绩或答题次数。',
-    knowledgeHint: '对应 scanf 输入与变量接收，教材第3章顺序程序设计。',
+    knowledgeHint: '对应程序中的信息输入与变量接收。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'label', label: '输入提示语', type: 'text', placeholder: '请输入本次练习成绩', required: true },
@@ -81,10 +73,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'output',
     name: '结果输出',
     category: 'data',
-    chapterNo: 3,
-    knowledgeCode: 'ch3-io',
     description: '向使用者展示一条结果，支持用 {变量名} 嵌入变量的值。',
-    knowledgeHint: '对应 printf 输出，教材第3章顺序程序设计。',
+    knowledgeHint: '对应程序中的结果输出，可以把变量值嵌入反馈文本。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'template', label: '输出内容', type: 'template', placeholder: '学习达标，继续保持！本次成绩：{score}', required: true, help: '用 {变量名} 引用前面节点设置的变量' },
@@ -95,10 +85,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'variable',
     name: '变量设置',
     category: 'data',
-    chapterNo: 3,
-    knowledgeCode: 'ch3-variable',
     description: '设置或修改一个变量的值，值可以直接填写，也可以引用已有变量。',
-    knowledgeHint: '对应变量赋值语句，教材第3章变量与数据类型。',
+    knowledgeHint: '对应变量赋值，用一个名称保存或更新数据。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'varName', label: '变量名', type: 'text', placeholder: 'passLine', required: true },
@@ -110,10 +98,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'arithmetic',
     name: '算术运算',
     category: 'compute',
-    chapterNo: 3,
-    knowledgeCode: 'ch3-operator',
     description: '对两个数做加减乘除或取余运算，结果存入变量。',
-    knowledgeHint: '对应算术运算符与表达式，教材第3章。',
+    knowledgeHint: '对应加、减、乘、除和取余等算术表达式。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'left', label: '左操作数', type: 'text', placeholder: 'score', required: true },
@@ -127,10 +113,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'compare',
     name: '比较运算',
     category: 'compute',
-    chapterNo: 3,
-    knowledgeCode: 'ch3-operator',
     description: '比较两个值的大小或是否相等，得到「真/假」结果。',
-    knowledgeHint: '对应关系运算符，教材第3章。',
+    knowledgeHint: '对应大小与相等关系的比较，结果为真或假。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'left', label: '左操作数', type: 'text', placeholder: 'score', required: true },
@@ -144,10 +128,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'logic',
     name: '逻辑运算',
     category: 'compute',
-    chapterNo: 3,
-    knowledgeCode: 'ch3-operator',
     description: '对多个「真/假」条件做与、或、非组合判断。',
-    knowledgeHint: '对应逻辑运算符 && || !，教材第3章。',
+    knowledgeHint: '对应逻辑与、逻辑或和逻辑非，用来组合多个判断结果。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'left', label: '条件一', type: 'text', placeholder: 'isPass', required: true },
@@ -161,10 +143,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'condition',
     name: '条件判断',
     category: 'select',
-    chapterNo: 4,
-    knowledgeCode: 'ch4-if',
     description: '根据条件真假走向不同分支，是教育产品实现「不同情况不同反馈」的关键。',
-    knowledgeHint: '对应 if-else 双分支选择结构，教材第4章。',
+    knowledgeHint: '对应 if-else 双分支结构，让不同情况走向不同处理。',
     handles: [
       { id: 'true', label: '真' },
       { id: 'false', label: '假' },
@@ -180,10 +160,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'switch',
     name: '多分支选择',
     category: 'select',
-    chapterNo: 4,
-    knowledgeCode: 'ch4-switch',
     description: '根据变量取值匹配不同情况，每种情况走不同分支。',
-    knowledgeHint: '对应 switch 多分支结构，教材第4章。',
+    knowledgeHint: '对应 switch 多分支结构，根据不同取值选择处理路径。',
     handles: [],
     configFields: [
       { key: 'varName', label: '判断变量', type: 'text', placeholder: 'grade', required: true },
@@ -195,10 +173,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'while_loop',
     name: '条件循环',
     category: 'loop',
-    chapterNo: 5,
-    knowledgeCode: 'ch5-while',
     description: '当条件成立时重复执行循环体，条件不成立时退出。',
-    knowledgeHint: '对应 while 循环，教材第5章。',
+    knowledgeHint: '对应 while 循环，只要条件成立就重复执行循环体。',
     handles: [
       { id: 'loop', label: '循环体' },
       { id: 'exit', label: '退出循环' },
@@ -214,10 +190,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'for_loop',
     name: '计数循环',
     category: 'loop',
-    chapterNo: 5,
-    knowledgeCode: 'ch5-for',
     description: '让变量从起点数到终点，每轮加一个步长，重复执行循环体。',
-    knowledgeHint: '对应 for 循环，教材第5章。',
+    knowledgeHint: '对应 for 计数循环，按起点、终点和步长重复处理。',
     handles: [
       { id: 'loop', label: '循环体' },
       { id: 'exit', label: '退出循环' },
@@ -234,10 +208,8 @@ export const NODE_TYPE_DEFS: NodeTypeDef[] = [
     type: 'array',
     name: '数组数据处理',
     category: 'extend',
-    chapterNo: 6,
-    knowledgeCode: 'ch6-array',
     description: '把一组同类数据（如全班成绩）作为整体，求总和、平均、最高、最低或数量。',
-    knowledgeHint: '对应数组与批量数据处理，教材第6章。',
+    knowledgeHint: '对应一组同类数据的批量统计处理。',
     handles: [{ id: 'out', label: '下一步' }],
     configFields: [
       { key: 'sourceVar', label: '数据来源变量', type: 'text', placeholder: 'scores', required: true, help: '输入一串用逗号分隔的数字存入变量即可使用' },

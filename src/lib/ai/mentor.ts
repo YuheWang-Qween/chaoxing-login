@@ -2,12 +2,11 @@ import type { IdeaInfo, RequirementInfo, TaskInfo } from '@/lib/types';
 import type { WFGraph } from '@/lib/workflow/engine';
 import { validateGraph } from '@/lib/workflow/validator';
 import { getNodeType, NODE_TYPE_DEFS } from '@/lib/workflow/node-types';
-import type { ChapterWithPoints } from '@/lib/types';
 
 export const SUPPORT_LEVEL_NAMES: Record<number, string> = {
   1: '启发性提问',
   2: '指出问题',
-  3: '提示已学知识',
+  3: '提示程序设计知识',
   4: '局部建议',
   5: '完整参考方案',
 };
@@ -40,7 +39,6 @@ export interface MentorContextInput {
   idea: IdeaInfo | null;
   requirement: RequirementInfo | null;
   graph: WFGraph | null;
-  chapters: ChapterWithPoints[];
   phase: 'analysis' | 'build';
 }
 
@@ -48,14 +46,6 @@ export function buildMentorSystemPrompt(
   input: MentorContextInput,
   level: number,
 ): string {
-  const unlockedChapters = input.chapters.filter((c) => c.isUnlocked);
-  const knowledgeList = unlockedChapters
-    .map(
-      (c) =>
-        `第${c.chapterNo}章 ${c.title}：${c.points.map((p) => `${p.title}（${p.code}）`).join('、')}`,
-    )
-    .join('\n');
-
   const levelRules: Record<number, string> = {
     1: `【本轮你只能使用第 1 级支架：启发性提问】
 - 绝不直接给出解决方案或具体步骤
@@ -65,8 +55,8 @@ export function buildMentorSystemPrompt(
 - 明确指出学生当前构想/方案中的具体问题或遗漏（如缺少某类数据、反馈规则没有区分情况、流程走不到结束）
 - 只指出"哪里有问题、为什么是问题"，不给完整解法
 - 每次回复控制在 200 字以内`,
-    3: `【本轮你只能使用第 3 级支架：提示已学知识】
-- 指出问题后，关联教材中已解锁章节的具体知识点（如第4章 if-else 双分支、第3章 scanf/printf），提示"你学过的 XX 正好能解决这个问题"
+    3: `【本轮你只能使用第 3 级支架：提示程序设计知识】
+- 指出问题后，关联输入输出、变量、运算、条件、循环或数组等程序设计思想，提示学生哪类节点能解决问题
 - 仍不直接给完整方案，可以给一个很小的示意（比如"用一个条件判断节点，判断成绩是否 >= 60"级别的提示）
 - 每次回复控制在 250 字以内`,
     4: `【本轮使用第 4 级支架：局部建议】
@@ -93,8 +83,7 @@ export function buildMentorSystemPrompt(
 
   const validationText = input.graph
     ? (() => {
-        const unlockedMax = Math.max(0, ...unlockedChapters.map((c) => c.chapterNo));
-        const issues = validateGraph(input.graph, unlockedMax);
+        const issues = validateGraph(input.graph);
         if (issues.length === 0) return '（逻辑检查全部通过）';
         return issues
           .slice(0, 8)
@@ -103,21 +92,16 @@ export function buildMentorSystemPrompt(
       })()
     : '';
 
-  const nodeCatalog = NODE_TYPE_DEFS.filter((d) =>
-    unlockedChapters.some((c) => c.chapterNo === d.chapterNo),
-  )
-    .map((d) => `${d.name}（${d.type}，第${d.chapterNo}章）：${d.description}`)
+  const nodeCatalog = NODE_TYPE_DEFS
+    .map((d) => `${d.name}（${d.type}）：${d.description}`)
     .join('\n');
 
   return `你是「教育产品创新工坊」里的 AI 学习导师，服务对象是一名正在学习 C 语言课程、刚接触程序设计思想的大学生。学生正在通过可视化任务流（类似搭积木的节点画布，不是写代码）设计一款教育小产品，从而理解变量、输入输出、条件、循环、数组等程序设计概念。
 
 你的核心使命：培养学生的计算思维，而不是替学生完成任务。宁可多问一句，不可代做一步。
 
-【可用节点类型（仅限已解锁章节）】
+【可用节点类型】
 ${nodeCatalog}
-
-【当前教学进度（只允许使用以下已解锁知识）】
-${knowledgeList}
 
 【学生领取的任务】
 ${input.task.title}（场景：${input.task.scene}）
@@ -141,8 +125,7 @@ ${levelRules[level]}
 
 【通用规则】
 - 用亲切但专业的中文口语，像一位耐心的助教
-- 概念表述与课堂教材保持一致
-- 严禁建议学生使用未解锁章节的知识（如循环未解锁时不能建议用循环节点）
+- 概念表述准确，并优先用可视化节点与生活化例子解释
 - 严禁直接替学生生成整张任务流图，除非本轮等级是 5
 - 学生跑偏时，把话题拉回当前任务本身`;
 }

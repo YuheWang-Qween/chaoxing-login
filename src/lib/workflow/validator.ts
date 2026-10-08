@@ -60,26 +60,7 @@ function referencedVarsOf(graph: WFGraph): Map<string, string[]> {
   return refs;
 }
 
-function findUnlockedNodeIssues(graph: WFGraph, unlockedChapterMax: number): ValidationIssue[] {
-  const issues: ValidationIssue[] = [];
-  for (const n of graph.nodes) {
-    const def = getNodeType(n.type);
-    if (def && def.chapterNo > unlockedChapterMax) {
-      issues.push({
-        level: 'error',
-        nodeId: n.id,
-        nodeName: n.data?.name || def.name,
-        message: `「${def.name}」节点需要第 ${def.chapterNo} 章的知识，还没有解锁。当前教学进度到第 ${unlockedChapterMax} 章`,
-      });
-    }
-  }
-  return issues;
-}
-
-export function validateGraph(
-  graph: WFGraph,
-  unlockedChapterMax: number,
-): ValidationIssue[] {
+export function validateGraph(graph: WFGraph): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const name = (n: WFNode): string => n.data?.name || NODE_TYPE_MAP[n.type]?.name || n.type;
 
@@ -233,8 +214,6 @@ export function validateGraph(
       });
     }
   }
-
-  issues.push(...findUnlockedNodeIssues(graph, unlockedChapterMax));
 
   return issues;
 }

@@ -29,7 +29,6 @@ import { AiMentorPanel } from './ai-mentor';
 import type { WFGraph } from '@/lib/workflow/engine';
 import type {
   AiMessageInfo,
-  ChapterWithPoints,
   ExecutionInfo,
   IdeaInfo,
   RequirementInfo,
@@ -61,8 +60,6 @@ export interface WorkshopClientProps {
   initialGraph: WFGraph;
   initialExecutions: ExecutionInfo[];
   aiMessages: AiMessageInfo[];
-  chapters: ChapterWithPoints[];
-  unlockedMax: number;
   isTeacherView: boolean;
 }
 
@@ -74,7 +71,6 @@ export function WorkshopClient({
   initialGraph,
   initialExecutions,
   aiMessages,
-  unlockedMax,
   isTeacherView,
 }: WorkshopClientProps) {
   const router = useRouter();
@@ -200,7 +196,6 @@ export function WorkshopClient({
             requirement={requirement}
             initialGraph={initialGraph}
             aiMessages={aiMessages}
-            unlockedMax={unlockedMax}
             readOnly={readOnly}
             initialExecutions={initialExecutions}
             onSubmitClick={() => setSubmitOpen(true)}

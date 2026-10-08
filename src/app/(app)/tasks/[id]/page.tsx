@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { JoinTaskButton } from '@/components/join-task-button';
-import { getChaptersWithPoints, getTask, listStudentProjects } from '@/lib/data';
+import { getTask, listStudentProjects } from '@/lib/data';
 import { getServerSession } from '@/lib/session';
 import { STUDENT_VIEW_COOKIE, isStudentViewCookie } from '@/lib/student-view';
 import { BookOpen, CheckCircle2, Users, Target, ListChecks, ArrowRight } from 'lucide-react';
@@ -21,11 +21,6 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
     session.profile.role === 'teacher' &&
     isStudentViewCookie((await cookies()).get(STUDENT_VIEW_COOKIE)?.value);
   const canJoin = session.profile.role === 'student' || studentView;
-
-  const chapters = await getChaptersWithPoints();
-  const knowledgeTitles = task.knowledgeScope
-    .map((code) => chapters.flatMap((c) => c.points).find((p) => p.code === code)?.title ?? code)
-    .filter(Boolean);
 
   let joinedProjectId: string | null = null;
   if (canJoin) {
@@ -110,23 +105,6 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        {knowledgeTitles.length > 0 ? (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">涉及的知识点</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {knowledgeTitles.map((t) => (
-                  <Badge key={t} variant="outline" className="font-normal">
-                    {t}
-                  </Badge>
-                ))}
-              </div>
             </CardContent>
           </Card>
         ) : null}

@@ -13,8 +13,6 @@ const STUDENT_NAV = [
   { href: '/home', label: '工作台' },
   { href: '/square', label: '项目广场' },
   { href: '/projects', label: '我的项目' },
-  { href: '/knowledge', label: '知识中心' },
-  { href: '/exercises', label: '习题练习' },
   { href: '/profile', label: '学习档案' },
 ];
 
@@ -22,7 +20,6 @@ const TEACHER_NAV = [
   { href: '/home', label: '工作台' },
   { href: '/square', label: '项目广场' },
   { href: '/teacher', label: '教师中心' },
-  { href: '/knowledge', label: '知识中心' },
 ];
 
 export function AppShell({
