@@ -111,9 +111,6 @@ export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
         )}
       </div>
 
-      <p className="mt-6 text-center text-xs text-muted-foreground">
-        教学内容依据 谭浩强《C 程序设计（第五版）》 · 清华大学出版社
-      </p>
     </div>
   );
 }

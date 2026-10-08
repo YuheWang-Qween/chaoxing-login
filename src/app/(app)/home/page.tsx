@@ -109,8 +109,7 @@ export default async function HomePage() {
             {session.profile.displayName ?? '同学'}，欢迎回到工坊
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            当前教学进度：第 {unlockedMax > 0 ? unlockedMax : 0} 章已解锁 · 按教材《C
-            程序设计（第五版）》逐步开放知识节点
+            当前教学进度：第 {unlockedMax > 0 ? unlockedMax : 0} 章已解锁 · 后续章节知识节点将逐步开放
           </p>
         </div>
         <Button asChild>

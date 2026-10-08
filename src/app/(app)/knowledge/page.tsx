@@ -16,7 +16,7 @@ export default async function KnowledgePage() {
         <div>
           <h1 className="text-lg font-semibold text-slate-800">C 语言知识中心</h1>
           <p className="mt-1 text-sm text-slate-500">
-            知识按《C 程序设计（第五版）》（谭浩强）章节组织。解锁的章节知识可以在工坊里作为节点使用。
+            知识按教材章节组织。解锁的章节知识可以在工坊里作为节点使用。
           </p>
         </div>
         <span className="hidden shrink-0 text-xs text-slate-400 sm:block">
