@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { getSupabaseAdminClient, loadEnv } from '../src/lib/supabase-client';
 import {
+  EXTRA_TASKS,
   SEED_CHAPTERS,
   SEED_EXERCISES,
   SEED_KNOWLEDGE_POINTS,
@@ -116,33 +117,36 @@ async function main() {
   }
   console.log('exercises ready: inserted', insertedExercises, 'of', SEED_EXERCISES.length);
 
-  const { data: taskRows } = await db
-    .from('project_tasks')
-    .select('id')
-    .eq('title', SAMPLE_TASK.title)
-    .maybeSingle();
-  const taskPayload = {
-    title: SAMPLE_TASK.title,
-    scene: SAMPLE_TASK.scene,
-    background: SAMPLE_TASK.background,
-    problem: SAMPLE_TASK.problem,
-    target_users: SAMPLE_TASK.targetUsers,
-    requirements: SAMPLE_TASK.requirements,
-    recommended_features: SAMPLE_TASK.recommendedFeatures,
-    knowledge_scope: SAMPLE_TASK.knowledgeScope,
-    completion_criteria: SAMPLE_TASK.completionCriteria,
-    rubric: SAMPLE_TASK.rubric,
-    publisher_name: SAMPLE_TASK.publisherName,
-    status: 'published',
-    publisher_id: null,
-  };
-  if (!taskRows) {
-    const { error } = await db.from('project_tasks').insert(taskPayload);
-    if (error) throw error;
-    console.log('sample task created');
-  } else {
-    await db.from('project_tasks').update(taskPayload).eq('id', taskRows.id);
-    console.log('sample task refreshed');
+  const allTasks = [SAMPLE_TASK, ...EXTRA_TASKS];
+  for (const task of allTasks) {
+    const { data: taskRows } = await db
+      .from('project_tasks')
+      .select('id')
+      .eq('title', task.title)
+      .maybeSingle();
+    const taskPayload = {
+      title: task.title,
+      scene: task.scene,
+      background: task.background,
+      problem: task.problem,
+      target_users: task.targetUsers,
+      requirements: task.requirements,
+      recommended_features: task.recommendedFeatures,
+      knowledge_scope: task.knowledgeScope,
+      completion_criteria: task.completionCriteria,
+      rubric: task.rubric,
+      publisher_name: task.publisherName,
+      status: 'published',
+      publisher_id: null,
+    };
+    if (!taskRows) {
+      const { error } = await db.from('project_tasks').insert(taskPayload);
+      if (error) throw error;
+      console.log('task created:', task.title);
+    } else {
+      await db.from('project_tasks').update(taskPayload).eq('id', taskRows.id);
+      console.log('task refreshed:', task.title);
+    }
   }
 
   console.log('seed completed');
