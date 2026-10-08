@@ -7,7 +7,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!session) redirect('/');
 
   return (
-    <AppShell role={session.profile.role} displayName={session.profile.displayName ?? ''}>
+    <AppShell
+      role={session.profile.role}
+      displayName={session.profile.displayName ?? ''}
+      avatarUrl={session.profile.avatarUrl}
+    >
       {children}
     </AppShell>
   );

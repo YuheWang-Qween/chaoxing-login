@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getServerSession } from '@/lib/session';
+import UserAvatar from '@/components/user-avatar';
 import {
   listStudentProjects,
   listMyAttempts,
@@ -54,7 +55,30 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-4xl p-6">
       <h1 className="text-lg font-semibold text-slate-800">学习档案</h1>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-5 flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4">
+        <UserAvatar
+          avatarUrl={session.profile.avatarUrl ?? ''}
+          displayName={session.profile.displayName ?? '同学'}
+        />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-medium text-slate-800">
+              {session.profile.displayName ?? '同学'}
+            </span>
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">
+              {isTeacher ? '教师' : '学生'}
+            </span>
+          </div>
+          <p className="mt-0.5 truncate text-xs text-slate-500">
+            {[
+              session.profile.orgName,
+              session.profile.studentNumber,
+            ].filter(Boolean).join(' · ') || '超星账号用户'}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: '参与项目', value: projects.length },
           { label: '已提交', value: submitted },

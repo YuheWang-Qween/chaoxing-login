@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import UserAvatar from '@/components/user-avatar';
 import { Workflow, LogOut } from 'lucide-react';
 import type { Role } from '@/lib/types';
 
@@ -26,10 +27,12 @@ const TEACHER_NAV = [
 export function AppShell({
   role,
   displayName,
+  avatarUrl,
   children,
 }: {
   role: Role;
   displayName: string;
+  avatarUrl?: string | null;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -72,6 +75,7 @@ export function AppShell({
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
+            <UserAvatar avatarUrl={avatarUrl ?? ''} displayName={displayName} size="sm" />
             <Badge variant={role === 'teacher' ? 'default' : 'secondary'}>
               {role === 'teacher' ? '教师' : '学生'}
             </Badge>

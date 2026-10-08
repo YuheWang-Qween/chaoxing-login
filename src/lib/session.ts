@@ -11,6 +11,7 @@ export interface Profile {
   studentNumber: string | null;
   orgName: string | null;
   chaoxingName: string | null;
+  avatarUrl: string | null;
 }
 
 export interface AppSession {
@@ -24,6 +25,7 @@ async function loadSession(cookieReader: { getAll(): Array<{ name: string; value
   if (!session) return null;
   const userId = session.user.id;
   const displayName = session.user.profile.displayName || session.user.chaoxing.displayName || null;
+  const avatarUrl = session.user.profile.avatar || null;
 
   const db = getSupabaseAdminClient();
   const { data } = await db
@@ -43,6 +45,7 @@ async function loadSession(cookieReader: { getAll(): Array<{ name: string; value
         studentNumber: data.student_number ?? null,
         orgName: data.org_name ?? null,
         chaoxingName: data.chaoxing_name ?? null,
+        avatarUrl,
       },
     };
   }
@@ -60,6 +63,7 @@ async function loadSession(cookieReader: { getAll(): Array<{ name: string; value
       studentNumber: null,
       orgName: null,
       chaoxingName: null,
+      avatarUrl,
     },
   };
 }
