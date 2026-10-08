@@ -11,16 +11,11 @@ import { createSupabaseLoginToken } from '@/lib/supabase-chaoxing-user';
 import { createSupabaseRouteClient } from '@/lib/supabase-ssr';
 import { getSupabaseAdminClient } from '@/lib/supabase-client';
 
-interface ProfileRow {
-  id: string;
-  role: string;
-}
-
 async function upsertProfile(userId: string, identity: ChaoxingIdentity, loginRole: 'student' | 'teacher' | undefined): Promise<void> {
   const db = getSupabaseAdminClient();
   const { data: existing } = await db
     .from('profiles')
-    .select('id, role')
+    .select('id')
     .eq('id', userId)
     .maybeSingle();
 
@@ -42,8 +37,8 @@ async function upsertProfile(userId: string, identity: ChaoxingIdentity, loginRo
     return;
   }
 
-  // 教师口令登录会把账号升级为教师；学生入口登录不降级已有教师。
-  const role = loginRole === 'teacher' || (existing as ProfileRow).role === 'teacher' ? 'teacher' : 'student';
+  // 角色随登录入口走：学生端登录就是学生，教师端口令登录就是教师。
+  const role = loginRole === 'teacher' ? 'teacher' : 'student';
   const { error } = await db.from('profiles').update({ ...base, role }).eq('id', userId);
   if (error) throw error;
 }

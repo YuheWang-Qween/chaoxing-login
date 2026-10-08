@@ -87,6 +87,7 @@
 - `src/app/page.tsx`：首页（登录/用户信息）
 - `src/app/api/`：API 路由
 - `src/lib/supabase-client.ts`：Supabase 客户端封装
+- 角色语义：profiles.role 随登录入口每次刷新——学生端登录一律 student，教师端口令（TEACHER_PASSCODE，默认 123）登录一律 teacher，不保留旧角色
 - `src/lib/supabase-ssr.ts`：Supabase SSR 会话管理
 
 ## 双数据库结构（重要）
