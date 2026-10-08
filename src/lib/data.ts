@@ -51,6 +51,7 @@ function toProjectInfo(row: Record<string, unknown>): StudentProjectInfo {
     taskTitle: String(row.task_title ?? ''),
     taskScene: String(row.task_scene ?? ''),
     studentName: (row.student_name as string) ?? null,
+    studentRole: (row.student_role as string) ?? null,
   };
 }
 
@@ -157,7 +158,7 @@ export async function listStudentProjects(studentId: string): Promise<StudentPro
 export async function listAllProjects(): Promise<StudentProjectInfo[]> {
   const { data } = await db()
     .from('student_projects')
-    .select('*, project_tasks(title, scene), profiles(display_name, student_number)')
+    .select('*, project_tasks(title, scene), profiles(display_name, student_number, role)')
     .order('updated_at', { ascending: false });
   return (data ?? []).map((row) => {
     const r = row as Record<string, unknown>;
@@ -168,6 +169,7 @@ export async function listAllProjects(): Promise<StudentProjectInfo[]> {
       task_title: task.title ?? '',
       task_scene: task.scene ?? '',
       student_name: profile.display_name ?? profile.student_number ?? '',
+      student_role: profile.role ?? '',
     });
   });
 }

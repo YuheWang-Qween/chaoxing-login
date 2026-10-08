@@ -70,8 +70,15 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {p.studentName ?? '学生'} · 任务：{p.taskTitle}
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                <span>
+                  {p.studentName ?? '学生'} · 任务：{p.taskTitle}
+                </span>
+                {p.studentRole === 'teacher' ? (
+                  <span className="rounded border border-[#b07c2a]/40 bg-[#b07c2a]/10 px-1.5 py-0.5 text-[10px] text-[#8a5f1e]">
+                    教师体验
+                  </span>
+                ) : null}
               </p>
               {p.teacherFeedback && (
                 <p className="mt-2 rounded-lg bg-slate-50 p-2 text-xs leading-relaxed text-slate-600">

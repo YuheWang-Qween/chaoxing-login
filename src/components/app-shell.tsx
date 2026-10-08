@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import UserAvatar from '@/components/user-avatar';
+import { StudentViewToggle } from '@/components/student-view-toggle';
 import { Workflow, LogOut } from 'lucide-react';
 import type { Role } from '@/lib/types';
 
@@ -28,16 +29,19 @@ export function AppShell({
   role,
   displayName,
   avatarUrl,
+  studentView = false,
   children,
 }: {
   role: Role;
   displayName: string;
   avatarUrl?: string | null;
+  studentView?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const nav = role === 'teacher' ? TEACHER_NAV : STUDENT_NAV;
+  const inStudentView = role === 'teacher' && studentView;
+  const nav = inStudentView || role === 'student' ? STUDENT_NAV : TEACHER_NAV;
 
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -76,9 +80,15 @@ export function AppShell({
 
           <div className="ml-auto flex items-center gap-3">
             <UserAvatar avatarUrl={avatarUrl ?? ''} displayName={displayName} size="sm" />
-            <Badge variant={role === 'teacher' ? 'default' : 'secondary'}>
-              {role === 'teacher' ? '教师' : '学生'}
-            </Badge>
+            {inStudentView ? (
+              <Badge className="border-[#b07c2a]/40 bg-[#b07c2a]/10 text-[#8a5f1e] hover:bg-[#b07c2a]/10">
+                学生视角
+              </Badge>
+            ) : (
+              <Badge variant={role === 'teacher' ? 'default' : 'secondary'}>
+                {role === 'teacher' ? '教师' : '学生'}
+              </Badge>
+            )}
             <span className="hidden max-w-32 truncate text-sm text-muted-foreground sm:inline">
               {displayName}
             </span>
@@ -104,6 +114,17 @@ export function AppShell({
           ))}
         </nav>
       </header>
+
+      {inStudentView ? (
+        <div className="border-b border-[#b07c2a]/30 bg-[#b07c2a]/10">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 lg:px-6">
+            <p className="text-xs text-[#8a5f1e]">
+              学生视角体验中 —— 正以学生身份浏览与创作，体验数据保留在你的教师账号下，可随时退出。
+            </p>
+            <StudentViewToggle mode="exit" />
+          </div>
+        </div>
+      ) : null}
 
       <main className="flex-1">{children}</main>
     </div>

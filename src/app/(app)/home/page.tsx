@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ProjectStatusBadge } from '@/components/status-badge';
+import { StudentViewToggle } from '@/components/student-view-toggle';
 import { getServerSession } from '@/lib/session';
+import { STUDENT_VIEW_COOKIE, isStudentViewCookie } from '@/lib/student-view';
 import {
   getChaptersWithPoints,
   listMyAttempts,
@@ -16,7 +19,10 @@ export const metadata = { title: '工作台' };
 
 export default async function HomePage() {
   const session = (await getServerSession())!;
-  const isTeacher = session.profile.role === 'teacher';
+  const studentView =
+    session.profile.role === 'teacher' &&
+    isStudentViewCookie((await cookies()).get(STUDENT_VIEW_COOKIE)?.value);
+  const isTeacher = session.profile.role === 'teacher' && !studentView;
   const [chapters, tasks] = await Promise.all([getChaptersWithPoints(), listPublishedTasks()]);
   const unlockedMax = unlockedChapterMax(chapters);
   const unlockedCount = chapters.filter((c) => c.isUnlocked).length;
@@ -79,6 +85,7 @@ export default async function HomePage() {
             <Button asChild variant="outline">
               <Link href="/square">查看项目广场</Link>
             </Button>
+            <StudentViewToggle mode="enter" />
           </CardContent>
         </Card>
       </div>

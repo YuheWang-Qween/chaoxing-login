@@ -30,9 +30,6 @@ export async function loadProjectContext(
 }
 
 export function requireStudentOwner(ctx: ProjectContext): Response | null {
-  if (ctx.session.profile.role === 'teacher') {
-    return Response.json({ error: '该操作仅限学生本人' }, { status: 403 });
-  }
   if (ctx.project.studentId !== ctx.session.userId) {
     return Response.json({ error: '无权操作该项目' }, { status: 403 });
   }

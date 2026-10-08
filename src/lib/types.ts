@@ -58,6 +58,7 @@ export interface StudentProjectInfo {
   taskTitle: string;
   taskScene: string;
   studentName?: string | null;
+  studentRole?: string | null;
 }
 
 export interface IdeaInfo {

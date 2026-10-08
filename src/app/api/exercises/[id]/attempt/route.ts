@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAppSession, unauthorized } from '@/lib/session';
 import { getSupabaseAdminClient } from '@/lib/supabase-client';
+import { STUDENT_VIEW_COOKIE, isStudentViewCookie } from '@/lib/student-view';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getAppSession(request);
   if (!session) return unauthorized();
-  if (session.profile.role !== 'student') {
-    return NextResponse.json({ error: '习题练习面向学生开放' }, { status: 403 });
+  const studentView =
+    session.profile.role === 'teacher' &&
+    isStudentViewCookie(request.cookies.get(STUDENT_VIEW_COOKIE)?.value);
+  if (session.profile.role !== 'student' && !studentView) {
+    return NextResponse.json(
+      { error: '教师请先在「教师中心 → 学生视角」开启体验模式，再练习习题' },
+      { status: 403 }
+    );
   }
 
   const { id } = await params;
