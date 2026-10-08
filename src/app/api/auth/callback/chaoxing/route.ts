@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRealOrigin } from '@/lib/auth-utils';
 import { clearLoginContextCookie, readLoginContext } from '@/lib/chaoxing-login-context';
-import { resolveChaoxingIdentity } from '@/lib/chaoxing-client';
+import { resolveChaoxingIdentity, type ChaoxingIdentity } from '@/lib/chaoxing-client';
 import {
   chaoxingErrorReason,
   loginErrorRedirect,
@@ -9,6 +9,44 @@ import {
 } from '@/lib/login-error';
 import { createSupabaseLoginToken } from '@/lib/supabase-chaoxing-user';
 import { createSupabaseRouteClient } from '@/lib/supabase-ssr';
+import { getSupabaseAdminClient } from '@/lib/supabase-client';
+
+interface ProfileRow {
+  id: string;
+  role: string;
+}
+
+async function upsertProfile(userId: string, identity: ChaoxingIdentity, loginRole: 'student' | 'teacher' | undefined): Promise<void> {
+  const db = getSupabaseAdminClient();
+  const { data: existing } = await db
+    .from('profiles')
+    .select('id, role')
+    .eq('id', userId)
+    .maybeSingle();
+
+  const base = {
+    display_name: identity.displayName || identity.name || '超星用户',
+    student_number: identity.name || null,
+    org_name: identity.orgName || null,
+    chaoxing_name: identity.displayName || null,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (!existing) {
+    const { error } = await db.from('profiles').insert({
+      id: userId,
+      role: loginRole === 'teacher' ? 'teacher' : 'student',
+      ...base,
+    });
+    if (error) throw error;
+    return;
+  }
+
+  // 教师口令登录会把账号升级为教师；学生入口登录不降级已有教师。
+  const role = loginRole === 'teacher' || (existing as ProfileRow).role === 'teacher' ? 'teacher' : 'student';
+  const { error } = await db.from('profiles').update({ ...base, role }).eq('id', userId);
+  if (error) throw error;
+}
 
 function loginError(request: NextRequest, reason: LoginErrorReason): NextResponse {
   const response = loginErrorRedirect(request, reason);
@@ -54,8 +92,18 @@ async function finishChaoxingLogin(request: NextRequest): Promise<NextResponse> 
     });
     if (error) throw error;
 
+    const { data: userData } = await supabase.auth.getUser();
+    if (userData?.user) {
+      try {
+        await upsertProfile(userData.user.id, identity, context?.role);
+      } catch (profileError) {
+        // 角色落库失败不阻断登录，下次登录会再次尝试补齐。
+        console.error('写入用户档案失败:', profileError);
+      }
+    }
+
     const response = NextResponse.redirect(
-      new URL(context?.nextPath ?? '/', getRealOrigin(request)),
+      new URL(context?.nextPath ?? '/home', getRealOrigin(request)),
     );
     // 不在此响应清除上下文 Cookie，避免与 Supabase Session 一起产生多个
     // Set-Cookie；它会在十分钟后自动过期，并且不会再参与已登录请求。

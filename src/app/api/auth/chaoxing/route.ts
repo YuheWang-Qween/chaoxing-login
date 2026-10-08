@@ -4,7 +4,13 @@ import { getChaoxingAuthorizationConfig } from '@/lib/chaoxing-client';
 import { setLoginContextCookie } from '@/lib/chaoxing-login-context';
 import { chaoxingErrorReason, loginErrorRedirect } from '@/lib/login-error';
 
-function startChaoxingLogin(request: NextRequest, nextPath: string): NextResponse {
+const TEACHER_PASSCODE = process.env.TEACHER_PASSCODE?.trim() || '123';
+
+function startChaoxingLogin(
+  request: NextRequest,
+  nextPath: string,
+  role: 'student' | 'teacher',
+): NextResponse {
   const chaoxing = getChaoxingAuthorizationConfig(
     request.nextUrl.searchParams.get('fid'),
   );
@@ -18,15 +24,27 @@ function startChaoxingLogin(request: NextRequest, nextPath: string): NextRespons
   authorizationUrl.searchParams.set('state', chaoxing.stateFid);
 
   const response = NextResponse.redirect(authorizationUrl);
-  setLoginContextCookie(response, request, nextPath);
+  setLoginContextCookie(response, request, nextPath, role);
   response.headers.set('Cache-Control', 'private, no-store');
   return response;
 }
 
 export async function GET(request: NextRequest) {
   try {
-    const nextPath = normalizeSafeRedirectPath(request.nextUrl.searchParams.get('next')) || '/';
-    return startChaoxingLogin(request, nextPath);
+    const nextPath = normalizeSafeRedirectPath(request.nextUrl.searchParams.get('next')) || '/home';
+    const roleParam = request.nextUrl.searchParams.get('role');
+    const role = roleParam === 'teacher' ? 'teacher' : 'student';
+
+    if (role === 'teacher') {
+      const passcode = request.nextUrl.searchParams.get('pass')?.trim() ?? '';
+      if (passcode !== TEACHER_PASSCODE) {
+        const url = new URL('/', request.nextUrl.origin);
+        url.searchParams.set('error', 'teacher_passcode');
+        return NextResponse.redirect(url);
+      }
+    }
+
+    return startChaoxingLogin(request, nextPath, role);
   } catch (error) {
     console.error('发起 Supabase 超星登录失败:', error);
     return loginErrorRedirect(request, chaoxingErrorReason(error));

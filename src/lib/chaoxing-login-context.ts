@@ -13,6 +13,7 @@ interface LoginContext {
   version: 1;
   nextPath: string;
   expiresAt: number;
+  role?: 'student' | 'teacher';
 }
 
 function getSigningSecret(): string {
@@ -61,6 +62,7 @@ export function setLoginContextCookie(
   response: NextResponse,
   request: NextRequest,
   nextPath: string,
+  role?: 'student' | 'teacher',
 ): void {
   response.cookies.set(
     LOGIN_CONTEXT_COOKIE,
@@ -68,6 +70,7 @@ export function setLoginContextCookie(
       version: 1,
       nextPath,
       expiresAt: Date.now() + LOGIN_CONTEXT_MAX_AGE * 1000,
+      role,
     }),
     {
       httpOnly: true,
