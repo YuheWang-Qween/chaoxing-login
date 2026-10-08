@@ -43,11 +43,11 @@ const PHASE_LABELS: Record<Phase, string> = { idea: '产品构想', analysis: '�
 const PHASE_ICONS: Record<Phase, typeof Lightbulb> = { idea: Lightbulb, analysis: ClipboardList, build: PencilRuler };
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
-  idea: { label: '构想中', className: 'bg-slate-100 text-slate-600' },
-  analysis: { label: '需求分析中', className: 'bg-[#3e5c82]/10 text-[#3e5c82]' },
-  build: { label: '搭建中', className: 'bg-[#b07c2a]/10 text-[#8a6220]' },
-  submitted: { label: '已提交', className: 'bg-[#3e5c82]/10 text-[#3e5c82]' },
-  graded: { label: '已评价', className: 'bg-[#2e7d5b]/10 text-[#2e7d5b]' },
+  idea: { label: '构想中', className: 'border-white/10 bg-white/10 text-white/70' },
+  analysis: { label: '需求分析中', className: 'border-white/10 bg-white/10 text-white/70' },
+  build: { label: '搭建中', className: 'border-[#f0b769]/25 bg-[#f0b769]/10 text-[#f4c782]' },
+  submitted: { label: '已提交', className: 'border-white/10 bg-white/10 text-white/70' },
+  graded: { label: '已评价', className: 'border-[#7bc4aa]/25 bg-[#7bc4aa]/10 text-[#9cdbc4]' },
 };
 
 const SELF_CHECK_OPTIONS = ['已达到', '基本达到', '未达到'];
@@ -88,28 +88,28 @@ export function WorkshopClient({
   const canVisit = (p: Phase) => isTeacherView || PHASE_ORDER.indexOf(p) <= reachedIndex;
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4">
+    <div className="flex h-[calc(100dvh-106px)] flex-col bg-[#eef1f5] lg:h-[calc(100dvh-68px)]">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-[#0f2942] bg-[#16324f] px-4 text-white shadow-sm lg:px-5">
         <Link
           href={isTeacherView ? '/teacher' : '/projects'}
-          className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
+          className="flex items-center gap-1 text-xs text-white/55 transition-colors hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           返回
         </Link>
-        <div className="hidden h-4 w-px bg-slate-200 sm:block" />
+        <div className="hidden h-6 w-px bg-white/15 sm:block" />
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-slate-800">
+          <div className="truncate text-sm font-semibold text-white">
             {project.productName ?? task.title}
           </div>
-          <div className="truncate text-[10px] text-slate-400">{task.title}</div>
+          <div className="truncate text-[10px] text-white/35">{task.title}</div>
         </div>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${statusInfo.className}`}>
+        <span className={`hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] sm:inline-flex ${statusInfo.className}`}>
           {statusInfo.label}
         </span>
-        {isTeacherView && <span className="shrink-0 text-[10px] text-slate-400">教师只读视图</span>}
+        {isTeacherView && <span className="hidden shrink-0 text-[10px] text-white/35 md:inline">教师只读视图</span>}
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 rounded-xl bg-black/10 p-1">
           {PHASE_ORDER.map((p) => {
             const Icon = PHASE_ICONS[p];
             const active = phase === p;
@@ -120,12 +120,12 @@ export function WorkshopClient({
                 type="button"
                 disabled={!enabled}
                 onClick={() => setPhase(p)}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-all ${
                   active
-                    ? 'bg-[#3e5c82] text-white'
+                    ? 'bg-white font-medium text-[#16324f] shadow-sm'
                     : enabled
-                      ? 'text-slate-600 hover:bg-slate-100'
-                      : 'cursor-not-allowed text-slate-300'
+                      ? 'text-white/60 hover:bg-white/10 hover:text-white'
+                      : 'cursor-not-allowed text-white/20'
                 }`}
                 title={enabled ? undefined : '完成前面的阶段后解锁'}
               >
@@ -138,7 +138,7 @@ export function WorkshopClient({
             <Button
               size="sm"
               variant="outline"
-              className="ml-2 h-7 border-[#3e5c82]/40 text-xs text-[#3e5c82] hover:bg-[#3e5c82]/5"
+              className="ml-2 h-7 border-white/20 bg-transparent text-xs text-white hover:bg-white/10 hover:text-white"
               onClick={() => setFeedbackOpen(true)}
             >
               评价作品
@@ -267,11 +267,12 @@ function IdeaPhase({
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto grid max-w-6xl gap-6 p-6 lg:grid-cols-5">
+    <div className="h-full overflow-y-auto bg-[#eef1f5]">
+      <div className="mx-auto grid max-w-6xl gap-5 p-4 md:p-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="text-base font-medium text-slate-800">你的产品构想</h2>
+          <div className="surface-panel rounded-2xl p-6">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Phase 01 · Idea</p>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">你的产品构想</h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               先不急着动手，把你心中的产品讲清楚。想明白「为什么做、做什么、给谁用」，后面的搭建会顺利很多。
             </p>
@@ -330,7 +331,7 @@ function IdeaPhase({
         </div>
 
         <div className="space-y-4 lg:col-span-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="surface-panel rounded-2xl p-5">
             <h3 className="text-sm font-medium text-slate-800">任务背景</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">{task.background}</p>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">
@@ -345,7 +346,7 @@ function IdeaPhase({
             )}
           </div>
           {task.recommendedFeatures.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="surface-panel rounded-2xl p-5">
               <h3 className="text-sm font-medium text-slate-800">老师推荐的功能方向</h3>
               <ul className="mt-2 space-y-1.5">
                 {task.recommendedFeatures.map((f, i) => (
@@ -357,7 +358,7 @@ function IdeaPhase({
               </ul>
             </div>
           )}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="surface-panel rounded-2xl p-5">
             <h3 className="text-sm font-medium text-slate-800">完成标准</h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-600">{task.completionCriteria}</p>
           </div>
@@ -462,12 +463,13 @@ function AnalysisPhase({
   }
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 bg-[#eef1f5]">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl space-y-4 p-6">
+        <div className="mx-auto max-w-3xl space-y-4 p-4 md:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-medium text-slate-800">需求分析</h2>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Phase 02 · Analysis</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">需求分析</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
                 先和 AI 导师讨论你的构想（右侧），再把讨论结果整理成一份清晰的需求清单。
               </p>
@@ -486,7 +488,7 @@ function AnalysisPhase({
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="surface-panel rounded-2xl p-6">
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-slate-600">
                 产品名称 <span className="text-[#b3492f]">*</span>
@@ -573,7 +575,7 @@ function AnalysisPhase({
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="surface-panel rounded-2xl p-5">
             <h3 className="text-sm font-medium text-slate-800">评价量规（老师将按这个标准评价你的作品）</h3>
             <div className="mt-3 space-y-2">
               {task.rubric.map((r, i) => (
@@ -590,7 +592,7 @@ function AnalysisPhase({
         </div>
       </div>
 
-      <aside className="hidden w-96 shrink-0 border-l border-slate-200 bg-white lg:block">
+      <aside className="hidden w-96 shrink-0 border-l border-slate-200 bg-white shadow-[-10px_0_30px_rgba(17,35,53,0.025)] lg:block">
         <AiMentorPanel
           projectId={project.id}
           phase="analysis"

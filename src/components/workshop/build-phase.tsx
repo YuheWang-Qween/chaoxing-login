@@ -354,28 +354,31 @@ function BuildPhaseInner({
   })).filter((g) => g.defs.length > 0);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-[#eef1f5]">
       <div className="flex min-h-0 flex-1">
         {!readOnly && (
-          <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-slate-50/60 lg:flex">
-            <div className="px-3 py-2.5 text-xs font-medium text-slate-500">流程节点</div>
+          <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white lg:flex">
+            <div className="border-b border-slate-100 px-4 py-3">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-primary">Phase 03 · Build</p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">流程节点</p>
+            </div>
             {paletteGroups.map((group) => (
-              <div key={group.category} className="px-2 pb-2">
-                <div className="px-1 pb-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              <div key={group.category} className="px-3 pt-3">
+                <div className="px-1 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                   {NODE_CATEGORY_NAMES[group.category]}
                 </div>
-                <div className="space-y-1">
+                <div className="grid grid-cols-2 gap-1.5">
                   {group.defs.map((def) => {
                     return (
                       <button
                         key={def.type}
                         type="button"
                         onClick={() => addNode(def)}
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-left transition-colors hover:border-[#3e5c82] hover:bg-[#3e5c82]/5"
+                        className="w-full rounded-lg border border-slate-200 bg-[#fafbfc] px-2 py-2 text-left transition-all hover:-translate-y-px hover:border-primary/35 hover:bg-[#edf2fb]"
                         title={def.description}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-slate-700">
+                          <span className="text-[11px] font-medium text-slate-700">
                             {def.name}
                           </span>
                         </div>
@@ -386,7 +389,7 @@ function BuildPhaseInner({
               </div>
             ))}
 
-            <div className="mt-auto border-t border-slate-200 p-3">
+            <div className="mt-auto border-t border-slate-100 bg-[#f8fafc] p-3">
               <div className="text-[10px] font-medium uppercase tracking-wide text-slate-400">任务要求</div>
               <p className="mt-1 line-clamp-4 text-[11px] leading-relaxed text-slate-500">{task.completionCriteria}</p>
             </div>
@@ -394,12 +397,12 @@ function BuildPhaseInner({
         )}
 
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-1.5">
+          <div className="flex min-h-11 items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 shadow-[0_2px_8px_rgba(17,35,53,0.025)]">
             <Button
               size="sm"
               onClick={() => void runPreview()}
               disabled={running || readOnly || nodes.length === 0}
-              className="h-7 bg-[#2e7d5b] text-xs hover:bg-[#256a4b]"
+              className="h-8 bg-[#23775b] text-xs hover:bg-[#1d644c]"
             >
               <Play className="mr-1 h-3.5 w-3.5" />
               {running ? '运行中…' : '运行预览'}
@@ -409,7 +412,7 @@ function BuildPhaseInner({
               variant="outline"
               onClick={() => void saveGraph(true)}
               disabled={readOnly || nodes.length === 0}
-              className="h-7 border-slate-300 text-xs"
+              className="h-8 border-slate-300 text-xs"
             >
               <Save className="mr-1 h-3.5 w-3.5" />
               保存版本
@@ -428,7 +431,7 @@ function BuildPhaseInner({
             <button
               type="button"
               onClick={() => setIssuesOpen((v) => !v)}
-              className="ml-auto flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] hover:bg-slate-50"
+              className="ml-auto flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] hover:bg-slate-50"
             >
               逻辑检查
               {errorIssues.length > 0 && (
@@ -447,7 +450,7 @@ function BuildPhaseInner({
               {issuesOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
             {!readOnly && (
-              <Button size="sm" onClick={onSubmitClick} className="h-7 bg-[#3e5c82] text-xs hover:bg-[#35496a]">
+              <Button size="sm" onClick={onSubmitClick} className="h-8 text-xs">
                 提交作品
               </Button>
             )}
@@ -477,7 +480,7 @@ function BuildPhaseInner({
             </div>
           )}
 
-          <div ref={containerRef} className="relative min-h-0 flex-1">
+          <div ref={containerRef} className="canvas-paper relative min-h-0 flex-1">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -498,7 +501,7 @@ function BuildPhaseInner({
               defaultEdgeOptions={{ type: 'smoothstep' }}
               deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
             >
-              <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="#d5dde6" />
+              <Background variant={BackgroundVariant.Dots} gap={24} size={1.1} color="#cbd6e2" />
               <Controls showInteractive={false} />
               <MiniMap
                 pannable
@@ -510,8 +513,9 @@ function BuildPhaseInner({
 
             {nodes.length === 0 && !readOnly && (
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="max-w-xs rounded-xl border border-dashed border-slate-300 bg-white/90 p-5 text-center">
-                  <p className="text-sm font-medium text-slate-700">从左侧选择节点，搭出你的产品流程</p>
+                <div className="max-w-sm rounded-2xl border border-dashed border-slate-300 bg-white/95 p-6 text-center shadow-[0_12px_35px_rgba(17,35,53,0.06)]">
+                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf0fb] text-primary"><Plus className="h-4 w-4" /></span>
+                  <p className="mt-3 text-sm font-semibold text-slate-800">从左侧选择节点，搭出你的产品流程</p>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                     一般从「开始」节点起步，接入「信息输入」收集数据，再用「条件判断」分情况给出反馈，最后接「结果输出」。
                   </p>
@@ -521,7 +525,7 @@ function BuildPhaseInner({
           </div>
         </div>
 
-        <aside className="hidden w-96 shrink-0 flex-col border-l border-slate-200 bg-white md:flex">
+        <aside className="hidden w-96 shrink-0 flex-col border-l border-slate-200 bg-white shadow-[-10px_0_30px_rgba(17,35,53,0.035)] md:flex">
           {rightTab === 'config' && selectedNode ? (
             <NodeConfigPanel
               node={selectedNode}
@@ -604,7 +608,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={`flex-1 py-2 transition-colors ${
-        active ? 'border-t-2 border-[#3e5c82] font-medium text-[#3e5c82]' : 'text-slate-500 hover:text-slate-700'
+        active ? 'border-t-2 border-primary bg-[#f8fafc] font-medium text-primary' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
       }`}
     >
       {children}

@@ -14,7 +14,7 @@ export default async function LoginPage({
   const passcodeError = params.error === 'teacher_passcode';
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,#edf1f6,#f7f9fb_60%)] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-[#eef1f5] px-4 py-8 sm:px-6">
       <LoginForm passcodeError={passcodeError} />
     </main>
   );

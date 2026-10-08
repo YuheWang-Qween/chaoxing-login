@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { SUPPORT_LEVEL_NAMES } from '@/lib/ai/mentor';
 import type { AiMessageInfo } from '@/lib/types';
+import { Bot, Sparkles } from 'lucide-react';
 
 interface AiMentorPanelProps {
   projectId: string;
@@ -136,11 +137,11 @@ export function AiMentorPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-slate-200 bg-[#fdfaf3]/60 px-4 py-2.5">
+      <div className="border-b border-slate-200 bg-[#fffaf1] px-4 py-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-700">AI 学习导师</span>
-          <span className="rounded-full bg-[#b07c2a]/10 px-2 py-0.5 text-[10px] text-[#8a6220]">
-            启发式辅导 · 不直接给答案
+          <span className="flex items-center gap-2 text-sm font-semibold text-slate-800"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#fff0d8] text-[#a5681e]"><Bot className="h-3.5 w-3.5" /></span>AI 学习导师</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#b07c2a]/10 px-2 py-0.5 text-[9px] text-[#8a6220]">
+            <Sparkles className="h-2.5 w-2.5" />启发式辅导
           </span>
         </div>
         <div className="mt-2 flex flex-wrap gap-1">
@@ -161,7 +162,7 @@ export function AiMentorPanel({
                 }`}
                 title={locked ? '多讨论几轮或遇到执行失败后解锁' : undefined}
               >
-                {locked ? `🔒${lv}` : `L${lv} ${SUPPORT_LEVEL_NAMES[lv]}`}
+                {locked ? `L${lv} 未解锁` : `L${lv} ${SUPPORT_LEVEL_NAMES[lv]}`}
               </button>
             );
           })}
@@ -170,7 +171,7 @@ export function AiMentorPanel({
 
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {messages.length === 0 && (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-4 text-xs leading-relaxed text-slate-500">
+          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-500">
             {phase === 'analysis'
               ? '和导师聊聊你的构想吧：为什么想做这个产品？它要帮谁解决什么问题？导师会用提问帮你把想法理清楚。'
               : '搭建过程中卡住了？描述你遇到的问题，导师会根据你已搭的流程给出启发。'}
@@ -179,10 +180,10 @@ export function AiMentorPanel({
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
             <div
-              className={`max-w-[92%] rounded-xl px-3 py-2 text-[13px] leading-relaxed ${
+              className={`max-w-[92%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed ${
                 m.role === 'user'
-                  ? 'bg-[#3e5c82] text-white'
-                  : 'border border-[#e9dfc8] bg-[#fdfaf3] text-slate-700'
+                  ? 'rounded-br-sm bg-primary text-white'
+                  : 'rounded-bl-sm border border-[#ead8bb] bg-[#fffaf1] text-slate-700'
               }`}
             >
               {m.role === 'assistant' && m.level && !m.streaming && (
@@ -218,7 +219,7 @@ export function AiMentorPanel({
               }
             }}
             placeholder={placeholder ?? '说说你的想法或问题…（Enter 发送，Shift+Enter 换行）'}
-            className="min-h-[72px] resize-none border-slate-200 bg-white text-[13px] focus-visible:ring-[#3e5c82]/30"
+            className="min-h-[72px] resize-none rounded-xl border-slate-200 bg-white text-[13px] focus-visible:ring-primary/25"
             maxLength={2000}
           />
           <div className="mt-2 flex items-center justify-between">
@@ -227,7 +228,7 @@ export function AiMentorPanel({
               size="sm"
               onClick={() => void send()}
               disabled={streaming || !input.trim()}
-              className="h-7 bg-[#3e5c82] text-xs hover:bg-[#35496a]"
+              className="h-8 text-xs"
             >
               {streaming ? '导师思考中…' : '发送'}
             </Button>

@@ -33,8 +33,8 @@ export function JoinTaskButton({ taskId }: { taskId: string }) {
   };
 
   return (
-    <div>
-      <Button size="lg" onClick={join} disabled={loading}>
+    <div className="w-full">
+      <Button size="lg" className="w-full" onClick={join} disabled={loading}>
         <Rocket className="mr-1 h-4 w-4" />
         {loading ? '正在创建项目…' : '领取任务，开始构想'}
       </Button>

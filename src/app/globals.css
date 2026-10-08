@@ -56,25 +56,25 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: #f7f9fb;
-  --foreground: #22303e;
+  --radius: 0.75rem;
+  --background: #f3f5f7;
+  --foreground: #172333;
   --card: #ffffff;
-  --card-foreground: #22303e;
+  --card-foreground: #172333;
   --popover: #ffffff;
-  --popover-foreground: #22303e;
-  --primary: #3e5c82;
+  --popover-foreground: #172333;
+  --primary: #2859c5;
   --primary-foreground: #ffffff;
-  --secondary: #edf1f6;
-  --secondary-foreground: #33475c;
-  --muted: #f0f3f7;
-  --muted-foreground: #64748b;
-  --accent: #edf1f6;
-  --accent-foreground: #33475c;
+  --secondary: #e9eef7;
+  --secondary-foreground: #193d68;
+  --muted: #edf0f3;
+  --muted-foreground: #68778a;
+  --accent: #e8eef8;
+  --accent-foreground: #183b67;
   --destructive: #b3492f;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #3e5c82;
+  --border: #dce2e8;
+  --input: #d7dee6;
+  --ring: #2859c5;
   --success: #2e7d5b;
   --warning: #b07c2a;
   --chart-1: #3e5c82;
@@ -83,13 +83,13 @@
   --chart-4: #7a8fa8;
   --chart-5: #b3492f;
   --sidebar: #ffffff;
-  --sidebar-foreground: #22303e;
-  --sidebar-primary: #3e5c82;
+  --sidebar-foreground: #172333;
+  --sidebar-primary: #2859c5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #edf1f6;
-  --sidebar-accent-foreground: #33475c;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #3e5c82;
+  --sidebar-accent: #e9eef7;
+  --sidebar-accent-foreground: #193d68;
+  --sidebar-border: #dce2e8;
+  --sidebar-ring: #2859c5;
 }
 
 .dark {
@@ -139,15 +139,76 @@
 
 body {
   @apply font-sans;
+  min-width: 320px;
+  text-rendering: optimizeLegibility;
+  background-image:
+    linear-gradient(rgba(31, 54, 82, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 54, 82, 0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+::selection {
+  background: rgba(40, 89, 197, 0.16);
+  color: #10243d;
+}
+
+@layer components {
+  .app-page {
+    @apply mx-auto w-full max-w-7xl px-4 py-8 md:px-6 md:py-10;
+  }
+
+  .page-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-primary;
+  }
+
+  .page-title {
+    @apply text-2xl font-semibold tracking-[-0.025em] text-foreground md:text-[2rem];
+  }
+
+  .page-lede {
+    @apply mt-2 max-w-2xl text-sm leading-6 text-muted-foreground;
+  }
+
+  .section-heading {
+    @apply text-base font-semibold tracking-tight text-foreground;
+  }
+
+  .surface-panel {
+    @apply border border-border bg-card shadow-[0_1px_2px_rgba(17,35,53,0.04),0_10px_28px_rgba(17,35,53,0.035)];
+  }
+
+  .surface-interactive {
+    @apply transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_14px_34px_rgba(17,35,53,0.08)];
+  }
+
+  .blueprint-grid {
+    background-color: #f8fafc;
+    background-image:
+      linear-gradient(rgba(40, 89, 197, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(40, 89, 197, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .empty-state {
+    @apply rounded-2xl border border-dashed border-border bg-card/80 px-6 py-14 text-center;
+  }
+
+  .login-blueprint {
+    background-color: #16324f;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
 }
 
 /* 工坊画布：绘图纸质感 */
 .canvas-paper {
-  background-color: #fafbfc;
+  background-color: #f8fafc;
   background-image:
-    linear-gradient(to right, rgba(62, 92, 130, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(62, 92, 130, 0.055) 1px, transparent 1px);
-  background-size: 22px 22px;
+    linear-gradient(to right, rgba(40, 89, 197, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(40, 89, 197, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .dark .canvas-paper {
