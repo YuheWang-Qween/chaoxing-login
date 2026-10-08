@@ -88,3 +88,18 @@
 - `src/app/api/`：API 路由
 - `src/lib/supabase-client.ts`：Supabase 客户端封装
 - `src/lib/supabase-ssr.ts`：Supabase SSR 会话管理
+
+## 双数据库结构（重要）
+
+dev 预览与线上部署连**不同的 Supabase 库**，用户（如王雨荷）的账号与项目数据都在线上库：
+
+- **develop 库**（dev 预览用）：沙箱进程注入的 `COZE_SUPABASE_URL` 指向的库；种子脚本 `scripts/seed.ts` 直接写这里。
+- **product 库**（线上部署用）：只能通过 `exec_sql(env=product)` 操作（仅 SELECT/INSERT 等受限语句）。
+- **同步方法**：改种子数据后，跑 `pnpm exec tsx scripts/export-seed-sql.ts` 从 develop 库导出幂等 INSERT SQL（`/tmp/seed-product.sql`），再拆条用 exec_sql 写入 product 库。绝不能凭记忆手写 ID——章节/知识点 ID 必须以导出数据为准。
+- 表结构两库一致（同一 drizzle schema 推送）；auth 用户两边独立。
+
+## 种子数据
+
+- `src/lib/seed-content.ts`：教材、章节、知识点、习题、示例任务与 `EXTRA_TASKS`（追加任务入口）
+- `scripts/seed.ts`：按标题幂等写入 develop 库
+- 教材署名（书名/作者/出版社）不出现在任何 UI 与 AI 提示词中，textbooks 表数据仅作内部关联锚点
