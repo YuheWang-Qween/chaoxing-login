@@ -8,10 +8,8 @@ import { getServerSession } from '@/lib/session';
 import { STUDENT_VIEW_COOKIE, isStudentViewCookie } from '@/lib/student-view';
 import {
   getChaptersWithPoints,
-  listMyAttempts,
   listPublishedTasks,
   listStudentProjects,
-  unlockedChapterMax,
 } from '@/lib/data';
 import { BookOpen, ClipboardList, Compass, Lightbulb } from 'lucide-react';
 
@@ -24,7 +22,6 @@ export default async function HomePage() {
     isStudentViewCookie((await cookies()).get(STUDENT_VIEW_COOKIE)?.value);
   const isTeacher = session.profile.role === 'teacher' && !studentView;
   const [chapters, tasks] = await Promise.all([getChaptersWithPoints(), listPublishedTasks()]);
-  const unlockedMax = unlockedChapterMax(chapters);
   const unlockedCount = chapters.filter((c) => c.isUnlocked).length;
 
   if (isTeacher) {
@@ -32,7 +29,7 @@ export default async function HomePage() {
       <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
         <h1 className="text-xl font-semibold tracking-tight">教师工作台</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          发布项目任务、管理章节解锁进度，跟进每一位学生的作品进展。
+          发布项目任务、管理知识解锁进度，跟进每一位学生的作品进展。
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -51,7 +48,7 @@ export default async function HomePage() {
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <BookOpen className="h-4 w-4" />
-                已解锁章节
+                已解锁知识
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -92,14 +89,9 @@ export default async function HomePage() {
     );
   }
 
-  const [projects, attempts] = await Promise.all([
-    listStudentProjects(session.userId),
-    listMyAttempts(session.userId),
-  ]);
+  const projects = await listStudentProjects(session.userId);
   const activeProjects = projects.filter((p) => p.status !== 'graded');
   const gradedProjects = projects.filter((p) => p.status === 'graded');
-  const correctCount = attempts.filter((a) => a.isCorrect).length;
-  const accuracy = attempts.length > 0 ? Math.round((correctCount / attempts.length) * 100) : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
@@ -109,7 +101,7 @@ export default async function HomePage() {
             {session.profile.displayName ?? '同学'}，欢迎回到工坊
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            当前教学进度：第 {unlockedMax > 0 ? unlockedMax : 0} 章已解锁 · 后续章节知识节点将逐步开放
+            当前教学进度：已解锁 {unlockedCount} / {chapters.length} 个知识部分 · 后续知识节点将逐步开放
           </p>
         </div>
         <Button asChild>
@@ -139,26 +131,13 @@ export default async function HomePage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">已解锁章节</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">已解锁知识</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-semibold">
               {unlockedCount}
               <span className="text-base font-normal text-muted-foreground"> / {chapters.length}</span>
             </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">习题正确率</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">
-              {accuracy === null ? '—' : `${accuracy}%`}
-            </div>
-            <Link href="/exercises" className="mt-1 inline-block text-sm text-primary hover:underline">
-              {attempts.length === 0 ? '去做第一道题 →' : '继续练习 →'}
-            </Link>
           </CardContent>
         </Card>
       </div>

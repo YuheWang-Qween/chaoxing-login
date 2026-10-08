@@ -79,7 +79,7 @@ export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
         ) : (
           <div>
             <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-              教师需要输入口令验证身份后，通过超星账号登录教师工作台：发布项目任务、管理章节解锁进度、查看与评价学生作品。
+              教师需要输入口令验证身份后，通过超星账号登录教师工作台：发布项目任务、管理知识解锁进度、查看与评价学生作品。
             </p>
             <div className="space-y-2">
               <Label htmlFor="passcode">教师口令</Label>

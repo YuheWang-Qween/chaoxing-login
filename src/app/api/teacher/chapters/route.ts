@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   };
   const chapterId = String(body.chapterId ?? '').trim();
   const unlocked = Boolean(body.unlocked);
-  if (!chapterId) return NextResponse.json({ error: '缺少章节 ID' }, { status: 400 });
+  if (!chapterId) return NextResponse.json({ error: '缺少知识部分 ID' }, { status: 400 });
 
   const db = getSupabaseAdminClient();
   const { data: chapter } = await db
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     .select('id, chapter_no')
     .eq('id', chapterId)
     .maybeSingle();
-  if (!chapter) return NextResponse.json({ error: '章节不存在' }, { status: 404 });
+  if (!chapter) return NextResponse.json({ error: '知识部分不存在' }, { status: 404 });
 
   const { error } = await db
     .from('chapters')

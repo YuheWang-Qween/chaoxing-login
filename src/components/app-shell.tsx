@@ -14,7 +14,6 @@ const STUDENT_NAV = [
   { href: '/square', label: '项目广场' },
   { href: '/projects', label: '我的项目' },
   { href: '/knowledge', label: '知识中心' },
-  { href: '/exercises', label: '习题练习' },
   { href: '/profile', label: '学习档案' },
 ];
 

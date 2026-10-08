@@ -7,7 +7,7 @@ export function ChapterManageList({ chapters }: { chapters: ChapterWithPoints[] 
   return (
     <div className="space-y-3">
       <p className="text-xs text-slate-500">
-        解锁的章节知识，学生才能在工坊画布中使用对应节点。请按实际教学进度控制解锁节奏。
+        解锁的知识部分，学生才能在工坊画布中使用对应节点。请按实际教学进度控制解锁节奏。
       </p>
       {chapters.map((chapter) => (
         <div
@@ -16,7 +16,7 @@ export function ChapterManageList({ chapters }: { chapters: ChapterWithPoints[] 
         >
           <div>
             <p className="text-sm font-medium text-slate-800">
-              第 {chapter.chapterNo} 章 · {chapter.title}
+              {chapter.title}
             </p>
             <p className="mt-0.5 text-xs text-slate-400">
               {chapter.points.length} 个知识点

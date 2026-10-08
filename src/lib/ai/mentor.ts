@@ -52,7 +52,7 @@ export function buildMentorSystemPrompt(
   const knowledgeList = unlockedChapters
     .map(
       (c) =>
-        `第${c.chapterNo}章 ${c.title}：${c.points.map((p) => `${p.title}（${p.code}）`).join('、')}`,
+        `${c.title}：${c.points.map((p) => `${p.title}（${p.code}）`).join('、')}`,
     )
     .join('\n');
 
@@ -66,7 +66,7 @@ export function buildMentorSystemPrompt(
 - 只指出"哪里有问题、为什么是问题"，不给完整解法
 - 每次回复控制在 200 字以内`,
     3: `【本轮你只能使用第 3 级支架：提示已学知识】
-- 指出问题后，关联教材中已解锁章节的具体知识点（如第4章 if-else 双分支、第3章 scanf/printf），提示"你学过的 XX 正好能解决这个问题"
+- 指出问题后，关联已解锁的具体知识点（如 if-else 双分支、scanf/printf），提示"你学过的 XX 正好能解决这个问题"
 - 仍不直接给完整方案，可以给一个很小的示意（比如"用一个条件判断节点，判断成绩是否 >= 60"级别的提示）
 - 每次回复控制在 250 字以内`,
     4: `【本轮使用第 4 级支架：局部建议】
@@ -106,14 +106,14 @@ export function buildMentorSystemPrompt(
   const nodeCatalog = NODE_TYPE_DEFS.filter((d) =>
     unlockedChapters.some((c) => c.chapterNo === d.chapterNo),
   )
-    .map((d) => `${d.name}（${d.type}，第${d.chapterNo}章）：${d.description}`)
+    .map((d) => `${d.name}（${d.type}）：${d.description}`)
     .join('\n');
 
   return `你是「教育产品创新工坊」里的 AI 学习导师，服务对象是一名正在学习 C 语言课程、刚接触程序设计思想的大学生。学生正在通过可视化任务流（类似搭积木的节点画布，不是写代码）设计一款教育小产品，从而理解变量、输入输出、条件、循环、数组等程序设计概念。
 
 你的核心使命：培养学生的计算思维，而不是替学生完成任务。宁可多问一句，不可代做一步。
 
-【可用节点类型（仅限已解锁章节）】
+【可用节点类型（仅限已解锁知识）】
 ${nodeCatalog}
 
 【当前教学进度（只允许使用以下已解锁知识）】
@@ -141,8 +141,8 @@ ${levelRules[level]}
 
 【通用规则】
 - 用亲切但专业的中文口语，像一位耐心的助教
-- 概念表述与课堂教材保持一致
-- 严禁建议学生使用未解锁章节的知识（如循环未解锁时不能建议用循环节点）
+- 概念表述与课程知识中心保持一致
+- 严禁建议学生使用未解锁的知识（如循环未解锁时不能建议用循环节点）
 - 严禁直接替学生生成整张任务流图，除非本轮等级是 5
 - 学生跑偏时，把话题拉回当前任务本身`;
 }

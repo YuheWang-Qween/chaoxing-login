@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { writeFileSync } from 'node:fs';
 import { getSupabaseAdminClient, loadEnv } from '../src/lib/supabase-client';
 
-const TABLES = ['textbooks', 'chapters', 'knowledge_points', 'project_tasks', 'exercises'] as const;
+const TABLES = ['textbooks', 'chapters', 'knowledge_points', 'project_tasks'] as const;
 
 function sqlValue(v: unknown): string {
   if (v === null || v === undefined) return 'NULL';

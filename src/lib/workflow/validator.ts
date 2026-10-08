@@ -69,7 +69,7 @@ function findUnlockedNodeIssues(graph: WFGraph, unlockedChapterMax: number): Val
         level: 'error',
         nodeId: n.id,
         nodeName: n.data?.name || def.name,
-        message: `「${def.name}」节点需要第 ${def.chapterNo} 章的知识，还没有解锁。当前教学进度到第 ${unlockedChapterMax} 章`,
+        message: `「${def.name}」节点需要的知识还没有解锁，跟随课程进度解锁后就能使用了`,
       });
     }
   }

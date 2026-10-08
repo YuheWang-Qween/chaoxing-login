@@ -2,10 +2,8 @@ import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import type { WFGraph } from '@/lib/workflow/engine';
 import type {
   AiMessageInfo,
-  AttemptInfo,
   ChapterWithPoints,
   ExecutionInfo,
-  ExerciseInfo,
   IdeaInfo,
   ProjectStatus,
   RequirementInfo,
@@ -299,45 +297,6 @@ export async function listAiMessages(projectId: string): Promise<AiMessageInfo[]
   });
 }
 
-export async function listExercisesByChapter(chapterId: string): Promise<ExerciseInfo[]> {
-  const { data } = await db()
-    .from('exercises')
-    .select('id, chapter_id, knowledge_code, type, question, options, sort_order')
-    .eq('chapter_id', chapterId)
-    .order('sort_order', { ascending: true });
-  return (data ?? []).map((row) => {
-    const r = row as Record<string, unknown>;
-    return {
-      id: String(r.id),
-      chapterId: String(r.chapter_id),
-      knowledgeCode: String(r.knowledge_code),
-      type: String(r.type),
-      question: String(r.question),
-      options: (r.options as string[]) ?? [],
-      sortOrder: Number(r.sort_order ?? 0),
-    };
-  });
-}
-
-export async function listMyAttempts(studentId: string): Promise<AttemptInfo[]> {
-  const { data } = await db()
-    .from('exercise_attempts')
-    .select('id, exercise_id, answer, is_correct, created_at')
-    .eq('student_id', studentId)
-    .order('created_at', { ascending: false })
-    .limit(500);
-  return (data ?? []).map((row) => {
-    const r = row as Record<string, unknown>;
-    return {
-      id: String(r.id),
-      exerciseId: String(r.exercise_id),
-      answer: String(r.answer),
-      isCorrect: Boolean(r.is_correct),
-      createdAt: String(r.created_at),
-    };
-  });
-}
-
 export async function listLearningEvents(
   studentId: string,
   limit = 30,
@@ -346,6 +305,7 @@ export async function listLearningEvents(
     .from('learning_events')
     .select('id, event_type, payload, created_at, student_projects(product_name)')
     .eq('student_id', studentId)
+    .not('event_type', 'like', 'exercise_%')
     .order('created_at', { ascending: false })
     .limit(limit);
   return (data ?? []).map((row) => {

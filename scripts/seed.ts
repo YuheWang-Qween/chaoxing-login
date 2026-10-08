@@ -3,7 +3,6 @@ import { getSupabaseAdminClient, loadEnv } from '../src/lib/supabase-client';
 import {
   EXTRA_TASKS,
   SEED_CHAPTERS,
-  SEED_EXERCISES,
   SEED_KNOWLEDGE_POINTS,
   SAMPLE_TASK,
   TEXTBOOK,
@@ -92,30 +91,6 @@ async function main() {
     }
   }
   console.log('knowledge points ready:', SEED_KNOWLEDGE_POINTS.length);
-
-  const { data: exerciseRows } = await db
-    .from('exercises')
-    .select('id, chapter_id, question');
-  const existingQuestions = new Set(
-    (exerciseRows ?? []).map((r: { question: string }) => r.question),
-  );
-  let insertedExercises = 0;
-  for (const ex of SEED_EXERCISES) {
-    if (existingQuestions.has(ex.question)) continue;
-    const { error } = await db.from('exercises').insert({
-      chapter_id: chapterByNo.get(ex.chapterNo)!,
-      knowledge_code: ex.knowledgeCode,
-      type: ex.type,
-      question: ex.question,
-      options: ex.options,
-      answer: ex.answer,
-      explanation: ex.explanation,
-      sort_order: SEED_EXERCISES.indexOf(ex) + 1,
-    });
-    if (error) throw error;
-    insertedExercises++;
-  }
-  console.log('exercises ready: inserted', insertedExercises, 'of', SEED_EXERCISES.length);
 
   const allTasks = [SAMPLE_TASK, ...EXTRA_TASKS];
   for (const task of allTasks) {

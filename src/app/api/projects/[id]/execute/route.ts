@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const unlockedMax = unlockedChapterMax(chapters);
   const wfGraph = current.graph as unknown as WFGraph;
 
-  // 教学进度后端二次校验：未解锁章节的节点不允许执行
+  // 教学进度后端二次校验：未解锁知识的节点不允许执行
   const knowledgeErrors = validateGraph(wfGraph, unlockedMax).filter(
     (i) => i.level === 'error' && i.message.includes('还没有解锁'),
   );

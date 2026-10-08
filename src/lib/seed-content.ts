@@ -16,16 +16,6 @@ export interface SeedKnowledgePoint {
   nodeType: string | null;
 }
 
-export interface SeedExercise {
-  chapterNo: number;
-  knowledgeCode: string;
-  type: 'concept' | 'reading';
-  question: string;
-  options: string[];
-  answer: string;
-  explanation: string;
-}
-
 export const TEXTBOOK = {
   title: 'C程序设计（第五版）',
   author: '谭浩强',
@@ -183,117 +173,6 @@ export const SEED_KNOWLEDGE_POINTS: SeedKnowledgePoint[] = [
     thinkingSkill: '抽象建模：把一批同类信息组织成整体',
     eduCase: '班级成绩分析工具：输入全班成绩，自动计算平均分和最高分。',
     nodeType: 'array',
-  },
-];
-
-export const SEED_EXERCISES: SeedExercise[] = [
-  {
-    chapterNo: 2,
-    knowledgeCode: 'ch2-algorithm',
-    type: 'concept',
-    question: '「一个算法必须在执行有限步骤后终止」，这体现的是算法的哪个特性？',
-    options: ['有穷性', '确定性', '可行性', '输出'],
-    answer: '有穷性',
-    explanation: '有穷性指算法必须在有限步骤内结束。如果任务流里有一个永远退不出的循环，就违反了有穷性。',
-  },
-  {
-    chapterNo: 2,
-    knowledgeCode: 'ch2-algorithm',
-    type: 'concept',
-    question: '在流程图中，菱形（菱形框）符号通常表示什么？',
-    options: ['条件判断', '处理步骤', '程序开始', '输入输出'],
-    answer: '条件判断',
-    explanation: '菱形框表示判断，它有多个出口；对应任务流画布里的「条件判断」节点，分出真/假两条线。',
-  },
-  {
-    chapterNo: 3,
-    knowledgeCode: 'ch3-variable',
-    type: 'concept',
-    question: '以下哪个是合法的C语言变量名？',
-    options: ['score_1', '1score', 'my-score', 'float'],
-    answer: 'score_1',
-    explanation: '变量名只能由字母、数字、下划线组成，且不能以数字开头，不能用关键字。1score 以数字开头，my-score 含减号，float 是关键字。',
-  },
-  {
-    chapterNo: 3,
-    knowledgeCode: 'ch3-variable',
-    type: 'concept',
-    question: '要存储一名学生的姓名，应选用哪种数据类型的变量？',
-    options: ['字符型（文字）', '整型（数字）', '都可以，无区别', '双精度浮点型'],
-    answer: '字符型（文字）',
-    explanation: '姓名是文字信息，用字符型；成绩等数值才用整型或浮点型。给变量选对类型，是建模的第一步。',
-  },
-  {
-    chapterNo: 3,
-    knowledgeCode: 'ch3-operator',
-    type: 'reading',
-    question: '设 a = 7，b = 2，则表达式 a / b（整数除法）的结果是？',
-    options: ['3', '3.5', '4', '2'],
-    answer: '3',
-    explanation: '两个整数相除结果仍取整数部分（向零取整），7/2=3。若要得到 3.5，需要让至少一个操作数是小数。',
-  },
-  {
-    chapterNo: 3,
-    knowledgeCode: 'ch3-operator',
-    type: 'reading',
-    question: '表达式「age >= 6 && age <= 12」表示什么？',
-    options: ['年龄在 6 到 12 之间（含）', '年龄等于 6 或 12', '年龄大于 12', '年龄小于 6'],
-    answer: '年龄在 6 到 12 之间（含）',
-    explanation: '&& 表示两个条件都要成立。任务流里可以用「比较运算 + 逻辑运算」两个节点组合表达它。',
-  },
-  {
-    chapterNo: 4,
-    knowledgeCode: 'ch4-if',
-    type: 'reading',
-    question: '成绩 score = 59，执行「如果 score >= 60 输出『达标』，否则输出『继续练习』」，会输出什么？',
-    options: ['继续练习', '达标', '两个都输出', '什么都不输出'],
-    answer: '继续练习',
-    explanation: '59 >= 60 为假，走 else 分支。选择结构永远只走其中一条路径，这正是产品「按情况反馈」的原理。',
-  },
-  {
-    chapterNo: 4,
-    knowledgeCode: 'ch4-if',
-    type: 'concept',
-    question: '设计「三档成绩反馈」（优秀/合格/待提高）时，嵌套多个 if 和使用多分支 switch 相比，下列说法正确的是？',
-    options: ['按取值分多种情况时 switch 更清晰', 'switch 完全不能实现三档反馈', '嵌套 if 一定更简单', '两者都不能用，必须用循环'],
-    answer: '按取值分多种情况时 switch 更清晰',
-    explanation: '当一个变量有多种明确取值时，switch 的结构更直观，不容易遗漏情况；复杂的范围判断则常用 if。',
-  },
-  {
-    chapterNo: 5,
-    knowledgeCode: 'ch5-for',
-    type: 'reading',
-    question: '「计数循环：i 从 1 数到 5（含），步长 1」，循环体一共执行几次？',
-    options: ['5 次', '4 次', '6 次', '1 次'],
-    answer: '5 次',
-    explanation: 'i 依次取 1、2、3、4、5，每个值执行一次循环体，共 5 次。设计循环时先想清楚「重复几次」。',
-  },
-  {
-    chapterNo: 5,
-    knowledgeCode: 'ch5-while',
-    type: 'concept',
-    question: '设计 while 循环时，最需要警惕的问题是什么？',
-    options: ['循环条件永远为真，导致死循环', '变量名太长', '输出内容太多', '没有开始节点'],
-    answer: '循环条件永远为真，导致死循环',
-    explanation: '如果循环体内不改变参与判断的变量，条件永远成立，程序停不下来。循环体里必须有让条件趋向不成立的动作。',
-  },
-  {
-    chapterNo: 6,
-    knowledgeCode: 'ch6-array',
-    type: 'concept',
-    question: '要存储全班 40 名学生的成绩，最合适的做法是？',
-    options: ['定义一个有 40 个元素的数组', '定义 40 个独立变量', '用一个字符型变量', '没法存储'],
-    answer: '定义一个有 40 个元素的数组',
-    explanation: '数组用统一的名字管理一批同类数据，配合循环可以逐个处理，比 40 个变量清晰得多。',
-  },
-  {
-    chapterNo: 6,
-    knowledgeCode: 'ch6-array',
-    type: 'reading',
-    question: '「数组数据处理」节点把全班成绩求平均，对应了哪种计算思维？',
-    options: ['批量数据的抽象与归纳', '随机猜测', '分支决策', '人工逐一判断'],
-    answer: '批量数据的抽象与归纳',
-    explanation: '把一批数据当作整体求统计量，是从具体数据中抽象出规律性信息的典型过程。',
   },
 ];
 

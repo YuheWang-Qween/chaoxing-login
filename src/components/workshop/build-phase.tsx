@@ -381,17 +381,13 @@ function BuildPhaseInner({
                             ? 'cursor-not-allowed border-slate-200 bg-slate-100/60 opacity-60'
                             : 'border-slate-200 bg-white hover:border-[#3e5c82] hover:bg-[#3e5c82]/5'
                         }`}
-                        title={locked ? `学习到教材第${def.chapterNo}章后解锁` : def.description}
+                        title={locked ? `学习进度到达对应知识部分后解锁` : def.description}
                       >
                         <div className="flex items-center justify-between">
                           <span className={`text-xs font-medium ${locked ? 'text-slate-400' : 'text-slate-700'}`}>
                             {def.name}
                           </span>
-                          {locked ? (
-                            <Lock className="h-3 w-3 text-slate-400" />
-                          ) : (
-                            <span className="text-[9px] text-slate-400">第{def.chapterNo}章</span>
-                          )}
+                          {locked && <Lock className="h-3 w-3 text-slate-400" />}
                         </div>
                       </button>
                     );

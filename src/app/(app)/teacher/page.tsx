@@ -25,7 +25,7 @@ export default async function TeacherPage() {
     <div className="mx-auto max-w-5xl p-6">
       <h1 className="text-lg font-semibold text-slate-800">教师中心</h1>
       <p className="mt-1 text-sm text-slate-500">
-        发布创作任务、控制章节解锁进度、查看并评价学生的教育产品作品。
+        发布创作任务、控制知识解锁进度、查看并评价学生的教育产品作品。
       </p>
 
       <Card className="mt-6 border-[#b07c2a]/30 bg-[#b07c2a]/5">
@@ -48,7 +48,7 @@ export default async function TeacherPage() {
         <TabsList>
           <TabsTrigger value="projects">学生项目（{projects.length}）</TabsTrigger>
           <TabsTrigger value="publish">发布任务</TabsTrigger>
-          <TabsTrigger value="chapters">章节解锁</TabsTrigger>
+          <TabsTrigger value="chapters">知识解锁</TabsTrigger>
         </TabsList>
 
         <TabsContent value="projects" className="mt-4">

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const unlockedList = chapters
     .filter((c) => c.isUnlocked)
-    .map((c) => `第${c.chapterNo}章 ${c.title}：${c.points.map((p) => p.title).join('、')}`)
+    .map((c) => `${c.title}：${c.points.map((p) => p.title).join('、')}`)
     .join('\n');
 
   const prompt = `基于以下信息，为学生起草一份教育小产品的需求清单。要求功能必须能用已解锁的编程知识（输入输出、变量、运算、条件判断）实现，不使用未解锁的知识。

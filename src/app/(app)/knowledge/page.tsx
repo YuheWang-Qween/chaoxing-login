@@ -1,7 +1,7 @@
 import { getServerSession } from '@/lib/session';
 import { getChaptersWithPoints } from '@/lib/data';
 import { ChapterUnlockToggle } from '@/components/chapter-unlock-toggle';
-import { Lock } from 'lucide-react';
+import { BookOpen, Lock } from 'lucide-react';
 
 export const metadata = { title: '知识中心' };
 
@@ -16,11 +16,11 @@ export default async function KnowledgePage() {
         <div>
           <h1 className="text-lg font-semibold text-slate-800">C 语言知识中心</h1>
           <p className="mt-1 text-sm text-slate-500">
-            知识按教材章节组织。解锁的章节知识可以在工坊里作为节点使用。
+            知识按学习进度分部分解锁。解锁的知识可以在工坊里作为节点使用。
           </p>
         </div>
         <span className="hidden shrink-0 text-xs text-slate-400 sm:block">
-          已解锁 {chapters.filter((c) => c.isUnlocked).length} / {chapters.length} 章
+          已解锁 {chapters.filter((c) => c.isUnlocked).length} / {chapters.length} 个知识部分
         </span>
       </div>
 
@@ -35,11 +35,11 @@ export default async function KnowledgePage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-medium ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                       chapter.isUnlocked ? 'bg-[#3e5c82]/10 text-[#3e5c82]' : 'bg-slate-100 text-slate-400'
                     }`}
                   >
-                    {chapter.chapterNo}
+                    <BookOpen className="h-4 w-4" />
                   </span>
                   <div>
                     <h2 className="text-sm font-medium text-slate-800">{chapter.title}</h2>

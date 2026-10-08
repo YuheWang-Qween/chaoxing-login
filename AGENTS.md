@@ -101,6 +101,7 @@ dev 预览与线上部署连**不同的 Supabase 库**，用户（如王雨荷�
 
 ## 种子数据
 
-- `src/lib/seed-content.ts`：教材、章节、知识点、习题、示例任务与 `EXTRA_TASKS`（追加任务入口）
+- `src/lib/seed-content.ts`：教材、章节（知识部分）、知识点、示例任务与 `EXTRA_TASKS`（追加任务入口）
 - `scripts/seed.ts`：按标题幂等写入 develop 库
 - 教材署名（书名/作者/出版社）不出现在任何 UI 与 AI 提示词中，textbooks 表数据仅作内部关联锚点
+- 习题练习模块已整体移除（页面/API/数据函数/种子数据均删）：UI 不显示"第X章"编号，章节一律称"知识部分"；schema 中 exercises/exercise_attempts 表定义保留（库里仍有历史数据，避免 drizzle push 触发删表），`listLearningEvents` 用 `not event_type like 'exercise_%'` 过滤历史答题事件

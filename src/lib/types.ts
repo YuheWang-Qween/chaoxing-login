@@ -110,24 +110,6 @@ export interface ExecutionInfo {
   createdAt: string;
 }
 
-export interface ExerciseInfo {
-  id: string;
-  chapterId: string;
-  knowledgeCode: string;
-  type: string;
-  question: string;
-  options: string[];
-  sortOrder: number;
-}
-
-export interface AttemptInfo {
-  id: string;
-  exerciseId: string;
-  answer: string;
-  isCorrect: boolean;
-  createdAt: string;
-}
-
 export interface StudentArchiveEvent {
   id: string;
   eventType: string;
