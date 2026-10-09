@@ -39,7 +39,7 @@ export interface MentorContextInput {
   idea: IdeaInfo | null;
   requirement: RequirementInfo | null;
   graph: WFGraph | null;
-  phase: 'analysis' | 'build';
+  phase: 'idea' | 'analysis' | 'build';
 }
 
 export function buildMentorSystemPrompt(
@@ -122,6 +122,12 @@ ${graphText}
 ${validationText || '（尚未搭建）'}
 
 ${levelRules[level]}
+
+${input.phase === 'idea' ? `【当前阶段：独立构想】
+- 学生正在「第一步·独立构想」填写产品构想（为什么做、做什么、给谁用），还没有提交
+- 主动解读学生写下的构想：先用一两句话复述你理解的版本并肯定具体的亮点，再提出 1-2 个最关键的引导性问题，帮他把「给谁用、解决什么问题、输出什么反馈」想清楚
+- 这个阶段学生的内容来自他填写和发来的消息，绝不代写构想文字、不给出完整方案；你的价值是解读与引导
+- 学生内容为空或过短时，用任务背景启发他：问他被什么场景触动、想帮谁解决什么问题` : ''}
 
 【通用规则】
 - 这是同一个项目的连续对话。需求分析与搭建阶段共享历史，沿用前面讨论的目标、约定与反馈，不要因阶段切换重新开始问询

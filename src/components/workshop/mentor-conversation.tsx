@@ -23,7 +23,7 @@ interface Conversation {
   streaming: boolean;
   loading: boolean;
   error: string;
-  send: (phase: 'analysis' | 'build') => Promise<void>;
+  send: (phase: 'idea' | 'analysis' | 'build', overrideText?: string) => Promise<void>;
 }
 
 const MentorContext = createContext<Conversation | null>(null);
@@ -73,8 +73,8 @@ export function MentorConversationProvider({ projectId, initialMessages, readOnl
     return () => controller.abort();
   }, [projectId]);
 
-  async function send(phase: 'analysis' | 'build') {
-    const text = input.trim();
+  async function send(phase: 'idea' | 'analysis' | 'build', overrideText?: string) {
+    const text = (overrideText ?? input).trim();
     if (!text || sending.current || loading || readOnly) return;
     sending.current = true;
     revision.current++;
@@ -82,7 +82,7 @@ export function MentorConversationProvider({ projectId, initialMessages, readOnl
     const assistantKey = crypto.randomUUID();
     const update = (key: string, change: Partial<DisplayMessage>) => setMessages((current) => current.map((message) => message.key === key ? { ...message, ...change } : message));
     setError('');
-    setInput('');
+    if (!overrideText) setInput('');
     setStreaming(true);
     setMessages((current) => [...current, { key: userKey, role: 'user', content: text }, { key: assistantKey, role: 'assistant', content: '', streaming: true }]);
     let full = '';

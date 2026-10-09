@@ -8,15 +8,17 @@ import { useMentorConversation } from './mentor-conversation';
 import { Bot, Sparkles } from 'lucide-react';
 
 interface AiMentorPanelProps {
-  phase: 'analysis' | 'build';
+  phase: 'idea' | 'analysis' | 'build';
   readOnly?: boolean;
   placeholder?: string;
+  quickPrompt?: { label: string; buildText: () => string };
 }
 
 export function AiMentorPanel({
   phase,
   readOnly = false,
   placeholder,
+  quickPrompt,
 }: AiMentorPanelProps) {
   const { messages, input, setInput, helpLevel, setHelpLevel, maxAllowed, streaming, loading, error, send } = useMentorConversation();
   const listRef = useRef<HTMLDivElement>(null);
@@ -70,9 +72,11 @@ export function AiMentorPanel({
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {messages.length === 0 && (
           <div className="rounded-xl border border-dashed border-border bg-muted/70 p-4 text-xs leading-relaxed text-muted-foreground">
-            {phase === 'analysis'
-              ? '和导师聊聊你的构想吧：为什么想做这个产品？它要帮谁解决什么问题？导师会用提问帮你把想法理清楚。'
-              : '搭建过程中卡住了？描述你遇到的问题，导师会根据你已搭的流程给出启发。'}
+            {phase === 'idea'
+              ? '把你写下的构想讲给导师听：导师会先解读你的想法、肯定亮点，再用提问引导你把「为什么做、做什么、给谁用」想清楚。'
+              : phase === 'analysis'
+                ? '和导师聊聊你的构想吧：为什么想做这个产品？它要帮谁解决什么问题？导师会用提问帮你把想法理清楚。'
+                : '搭建过程中卡住了？描述你遇到的问题，导师会根据你已搭的流程给出启发。'}
           </div>
         )}
         {messages.map((m) => (
@@ -106,6 +110,17 @@ export function AiMentorPanel({
         </div>
       ) : (
         <div className="border-t border-border p-3">
+          {quickPrompt && !readOnly && (
+            <button
+              type="button"
+              onClick={() => void send(phase, quickPrompt.buildText())}
+              disabled={loading || streaming}
+              className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-xs font-medium text-warning transition-colors hover:border-warning disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Sparkles className="h-3 w-3" />
+              {quickPrompt.label}
+            </button>
+          )}
           <Textarea
             ref={inputRef}
             value={input}

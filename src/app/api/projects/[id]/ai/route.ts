@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     helpLevel?: number;
   };
   const message = String(body.message ?? '').trim();
-  const phase = body.phase === 'build' ? 'build' : 'analysis';
+  const phase = body.phase === 'build' ? 'build' : body.phase === 'idea' ? 'idea' : 'analysis';
   const requestedLevel = Number(body.helpLevel ?? 1);
 
   if (!message) return Response.json({ error: '请输入内容' }, { status: 400 });

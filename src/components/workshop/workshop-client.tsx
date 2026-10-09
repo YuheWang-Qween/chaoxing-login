@@ -340,6 +340,26 @@ function IdeaPhase({
         </div>
 
         <div className="space-y-4 lg:col-span-2">
+          <div className="flex h-[420px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <AiMentorPanel
+              phase="idea"
+              readOnly={readOnly}
+              placeholder="把你写下的构想讲给导师听，或说说你的困惑…"
+              quickPrompt={{
+                label: '请导师解读我的构想',
+                buildText: () => {
+                  const parts = [
+                    motivation.trim() ? `为什么想做：${motivation.trim()}` : '',
+                    productIdea.trim() ? `产品构想：${productIdea.trim()}` : '',
+                    expectedUsers.trim() ? `预期用户：${expectedUsers.trim()}` : '',
+                  ];
+                  return parts.length > 0
+                    ? `这是我现在写下的构想，请帮我解读一下，肯定亮点并引导我把没想清楚的地方补上：\n${parts.join('\n')}`
+                    : '我还没想好怎么写构想，请结合任务背景引导我开始。';
+                },
+              }}
+            />
+          </div>
           <div className="surface-panel rounded-2xl p-5">
             <h3 className="text-sm font-medium text-foreground">任务背景</h3>
             <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.background}</p>

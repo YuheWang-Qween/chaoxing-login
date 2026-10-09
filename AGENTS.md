@@ -93,7 +93,7 @@
 ## 学生流程与知识体系解耦（重要）
 
 - 学生流程已完全脱离"章节/知识解锁"体系：知识中心页（`/knowledge`）与习题页（`/exercises`）重定向到 `/home`，导航不出现这两个入口；工坊节点全部直接可用（无锁定）；`validateGraph(graph)` 单参签名；execute/workflow 路由无解锁校验；教师中心无解锁管理 tab
-- AI 导师提示词不引用教材章节，只按"输入输出/变量/运算/条件/循环/数组"等程序设计思想组织
+- AI 导师提示词不引用教材章节，只按"输入输出/变量/运算/条件/循环/数组"等程序设计思想组织；导师对话覆盖 idea/analysis/build 三阶段，idea 阶段专属规则在 `buildMentorSystemPrompt`（解读学生构想、肯定亮点、引导性提问，绝不代写构想）
 - chapters/knowledge_points/exercises 等表的 schema 定义与种子数据保留（库内有历史数据，避免 drizzle push 触发删表）；`listLearningEvents` 用 `not event_type like 'exercise_%'` 过滤历史答题事件
 - AI 导师帮助等级 L1-L5 仍按讨论轮数/执行失败次数逐步解锁（这是支架机制，与知识解锁无关）
 
