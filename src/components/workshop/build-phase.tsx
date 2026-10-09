@@ -103,7 +103,7 @@ function BuildPhaseInner({
   const [nodes, setNodes, onNodesChange] = useNodesState<WorkflowNode>(initial.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [rightTab, setRightTab] = useState<'mentor' | 'config' | 'requirement'>('mentor');
+  const [rightTab, setRightTab] = useState<'mentor' | 'config' | 'requirement'>('requirement');
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
   const [issuesOpen, setIssuesOpen] = useState(false);
   const [saveState, setSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
@@ -555,14 +555,14 @@ function BuildPhaseInner({
             />
           )}
           <div className="flex border-t border-border text-xs">
+            <TabButton active={rightTab === 'requirement'} onClick={() => setRightTab('requirement')}>
+              需求清单
+            </TabButton>
             <TabButton active={rightTab === 'mentor'} onClick={() => setRightTab('mentor')}>
               AI 导师
             </TabButton>
             <TabButton active={rightTab === 'config'} onClick={() => setRightTab('config')}>
               节点配置
-            </TabButton>
-            <TabButton active={rightTab === 'requirement'} onClick={() => setRightTab('requirement')}>
-              需求清单
             </TabButton>
           </div>
         </aside>
