@@ -214,23 +214,31 @@ export async function countSuccessExecutions(projectId: string): Promise<number>
 }
 
 export async function listAiMessages(projectId: string): Promise<AiMessageInfo[]> {
-  const { data } = await db()
-    .from('ai_messages')
-    .select('*')
-    .eq('project_id', projectId)
-    .order('created_at', { ascending: true })
-    .limit(200);
-  return (data ?? []).map((row) => {
-    const r = row as Record<string, unknown>;
-    return {
-      id: String(r.id),
-      role: r.role === 'assistant' ? 'assistant' : 'user',
-      phase: String(r.phase ?? 'analysis'),
-      level: (r.level as number) ?? null,
-      content: String(r.content),
-      createdAt: String(r.created_at),
-    };
-  });
+  const messages: AiMessageInfo[] = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await db()
+      .from('ai_messages')
+      .select('*')
+      .eq('project_id', projectId)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw new Error('导师对话记录加载失败，请刷新重试');
+    for (const row of data ?? []) {
+      const r = row as Record<string, unknown>;
+      messages.push({
+        id: String(r.id),
+        role: r.role === 'assistant' ? 'assistant' : 'user',
+        phase: String(r.phase ?? 'analysis'),
+        level: (r.level as number) ?? null,
+        content: String(r.content),
+        createdAt: String(r.created_at),
+      });
+    }
+    if (!data || data.length < pageSize) break;
+  }
+  return messages;
 }
 
 export async function listLearningEvents(

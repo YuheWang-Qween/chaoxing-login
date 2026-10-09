@@ -1,42 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { SUPPORT_LEVEL_NAMES } from '@/lib/ai/mentor';
-import type { AiMessageInfo } from '@/lib/types';
+import { useMentorConversation } from './mentor-conversation';
 import { Bot, Sparkles } from 'lucide-react';
 
 interface AiMentorPanelProps {
-  projectId: string;
   phase: 'analysis' | 'build';
-  initialMessages: AiMessageInfo[];
   readOnly?: boolean;
   placeholder?: string;
 }
 
-type DisplayMessage = {
-  role: 'user' | 'assistant';
-  content: string;
-  level?: number | null;
-  streaming?: boolean;
-};
-
 export function AiMentorPanel({
-  projectId,
   phase,
-  initialMessages,
   readOnly = false,
   placeholder,
 }: AiMentorPanelProps) {
-  const [messages, setMessages] = useState<DisplayMessage[]>(
-    initialMessages.map((m) => ({ role: m.role, content: m.content, level: m.level })),
-  );
-  const [input, setInput] = useState('');
-  const [helpLevel, setHelpLevel] = useState(1);
-  const [maxAllowed, setMaxAllowed] = useState(1);
-  const [streaming, setStreaming] = useState(false);
-  const [error, setError] = useState('');
+  const { messages, input, setInput, helpLevel, setHelpLevel, maxAllowed, streaming, loading, error, send } = useMentorConversation();
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -45,94 +27,10 @@ export function AiMentorPanel({
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
-  async function send() {
-    const text = input.trim();
-    if (!text || streaming) return;
-    setError('');
-    setInput('');
-    setStreaming(true);
-    setMessages((prev) => [...prev, { role: 'user', content: text }, { role: 'assistant', content: '', streaming: true }]);
-
-    try {
-      const response = await fetch(`/api/projects/${projectId}/ai`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, phase, helpLevel }),
-      });
-      if (!response.ok || !response.body) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error ?? 'AI 导师暂时无法响应');
-      }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let done = false;
-      while (!done) {
-        const { value, done: readerDone } = await reader.read();
-        if (readerDone) break;
-        buffer += decoder.decode(value, { stream: true });
-        const parts = buffer.split('\n\n');
-        buffer = parts.pop() ?? '';
-        for (const part of parts) {
-          const line = part.trim();
-          if (!line.startsWith('data:')) continue;
-          let event: {
-            type?: string;
-            text?: string;
-            message?: string;
-            level?: number;
-            maxAllowedLevel?: number;
-            content?: string;
-          };
-          try {
-            event = JSON.parse(line.slice(5).trim());
-          } catch {
-            continue;
-          }
-          if (event.type === 'delta' && event.text) {
-            setMessages((prev) => {
-              const next = [...prev];
-              const last = next[next.length - 1];
-              if (last?.streaming) last.content += event.text ?? '';
-              return next;
-            });
-          } else if (event.type === 'error' && event.message) {
-            setError(event.message);
-          } else if (event.type === 'done') {
-            if (typeof event.maxAllowedLevel === 'number') {
-              setMaxAllowed(Math.max(maxAllowed, event.maxAllowedLevel));
-              setHelpLevel((lv) => Math.min(lv, event.maxAllowedLevel ?? lv));
-            }
-            if (event.level) {
-              setMessages((prev) => {
-                const next = [...prev];
-                const last = next[next.length - 1];
-                if (last) last.level = event.level ?? null;
-                return next;
-              });
-            }
-            done = true;
-          }
-        }
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '网络异常，请稍后再试';
-      setError(message);
-    } finally {
-      setMessages((prev) => {
-        const next = [...prev];
-        const last = next[next.length - 1];
-        if (last?.streaming && !last.content) {
-          next.pop();
-        } else if (last) {
-          last.streaming = false;
-        }
-        return next;
-      });
-      setStreaming(false);
-      inputRef.current?.focus();
-    }
+  async function sendMessage() {
+    if (readOnly) return;
+    await send(phase);
+    inputRef.current?.focus();
   }
 
   return (
@@ -177,8 +75,8 @@ export function AiMentorPanel({
               : '搭建过程中卡住了？描述你遇到的问题，导师会根据你已搭的流程给出启发。'}
           </div>
         )}
-        {messages.map((m, i) => (
-          <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+        {messages.map((m) => (
+          <div key={m.key} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
             <div
               className={`max-w-[92%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed ${
                 m.role === 'user'
@@ -215,7 +113,7 @@ export function AiMentorPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                void send();
+                void sendMessage();
               }
             }}
             placeholder={placeholder ?? '说说你的想法或问题…（Enter 发送，Shift+Enter 换行）'}
@@ -226,11 +124,11 @@ export function AiMentorPanel({
             <span className="text-[10px] text-muted-foreground">{input.length}/2000</span>
             <Button
               size="sm"
-              onClick={() => void send()}
-              disabled={streaming || !input.trim()}
+              onClick={() => void sendMessage()}
+              disabled={loading || streaming || !input.trim()}
               className="h-8 text-xs"
             >
-              {streaming ? '导师思考中…' : '发送'}
+              {loading ? '加载对话中…' : streaming ? '导师思考中…' : '发送'}
             </Button>
           </div>
         </div>

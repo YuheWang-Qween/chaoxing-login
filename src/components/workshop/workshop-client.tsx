@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dialog';
 import { BuildPhase } from './build-phase';
 import { AiMentorPanel } from './ai-mentor';
+import { MentorConversationProvider } from './mentor-conversation';
 import type { WFGraph } from '@/lib/workflow/engine';
 import type {
   AiMessageInfo,
@@ -63,14 +64,22 @@ export interface WorkshopClientProps {
   isTeacherView: boolean;
 }
 
-export function WorkshopClient({
+export function WorkshopClient(props: WorkshopClientProps) {
+  const readOnly = props.isTeacherView || ['submitted', 'graded'].includes(props.project.status);
+  return (
+    <MentorConversationProvider key={props.project.id} projectId={props.project.id} initialMessages={props.aiMessages} readOnly={readOnly}>
+      <WorkshopContent {...props} />
+    </MentorConversationProvider>
+  );
+}
+
+function WorkshopContent({
   project,
   task,
   idea,
   requirement,
   initialGraph,
   initialExecutions,
-  aiMessages,
   isTeacherView,
 }: WorkshopClientProps) {
   const router = useRouter();
@@ -183,7 +192,6 @@ export function WorkshopClient({
             task={task}
             idea={idea}
             requirement={requirement}
-            aiMessages={aiMessages}
             readOnly={readOnly}
             onConfirmed={() => {
               setPhase('build');
@@ -197,7 +205,6 @@ export function WorkshopClient({
             task={task}
             requirement={requirement}
             initialGraph={initialGraph}
-            aiMessages={aiMessages}
             readOnly={readOnly}
             initialExecutions={initialExecutions}
             onSubmitClick={() => setSubmitOpen(true)}
@@ -375,7 +382,6 @@ function AnalysisPhase({
   task,
   idea,
   requirement,
-  aiMessages,
   readOnly,
   onConfirmed,
 }: {
@@ -383,7 +389,6 @@ function AnalysisPhase({
   task: TaskInfo;
   idea: IdeaInfo | null;
   requirement: RequirementInfo | null;
-  aiMessages: AiMessageInfo[];
   readOnly: boolean;
   onConfirmed: () => void;
 }) {
@@ -596,9 +601,7 @@ function AnalysisPhase({
 
       <aside className="hidden w-96 shrink-0 border-l border-border bg-card shadow-[-10px_0_30px_rgba(17,35,53,0.025)] lg:block">
         <AiMentorPanel
-          projectId={project.id}
           phase="analysis"
-          initialMessages={aiMessages.filter((m) => m.phase === 'analysis')}
           readOnly={readOnly}
           placeholder="和导师聊聊你的构想：它要解决什么问题？为什么这样设计？"
         />
