@@ -1,8 +1,11 @@
+import type { ApprovedWorkflowExample } from './workflow/example-review';
+
 export type Role = 'student' | 'teacher';
 
 export type ProjectStatus = 'idea' | 'analysis' | 'build' | 'submitted' | 'graded';
 
 export interface TaskInfo {
+  approvedExample?: ApprovedWorkflowExample | null;
   id: string;
   title: string;
   scene: string;

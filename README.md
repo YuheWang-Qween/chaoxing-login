@@ -86,7 +86,7 @@ Coze 实例化 Supabase 后会自动注入 `COZE_*` 变量，只需手动配置�
 `pnpm gen:env` 只会把平台已有变量同步到本地 `.env`，不会把本地变量上传到平台，
 而且会覆盖现有 `.env`。如果压缩包已经包含配置好的 `.env`，不要在变量尚未写入平台前执行它。
 
-项目不包含业务表或数据库迁移，不要执行 `pnpm db:migrate`。
+配套示例审核功能的数据库升级与验证方法见下文；本项目没有 `pnpm db:migrate` 命令。
 
 ## 获取当前用户
 
@@ -142,3 +142,28 @@ export default async function Page() {
 
 `pnpm bundle` 默认排除 `.env`、依赖和构建产物，只保留 `.env.example`。如需把真实
 `.env` 放入压缩包，应将其视为敏感文件，禁止公开分享或提交到 Git。
+
+
+## 项目配套示例：AI 生成与教师审核
+
+教师发布流程：填写任务 → 生成配套示例 → 查看节点与试运行 → 勾选审核确认 → 发布。
+生成接口仅允许教师调用，生成阶段不写入项目广场。AI 返回的 JSON 必须通过节点配置、连线、测试预期输出和分支覆盖检查；失败时自动修正一次，仍失败则允许教师重试或补充要求。
+
+发布接口重新检查示例，验证生成凭据绑定的教师、任务内容和示例版本，审核后与任务一起写入 `project_tasks.approved_example`，保存审核人和审核时间。凭据有效期为 24 小时。更改项目内容或重新生成需要重新审核。学生端优先读取已审核示例；旧任务的字段为空时仍使用原有参考示例。
+
+部署前需要：
+
+1. 在 develop 和 product 数据库分别执行 `scripts/migrations/20261009-task-approved-example.sql`。该脚本只添加可空 JSONB 列并刷新 PostgREST schema 缓存，不改旧任务内容或权限策略。
+2. 保持现有 Coze LLM 与 Supabase service-role 配置可用。审核签名默认使用服务端 `COZE_SUPABASE_SERVICE_ROLE_KEY`，也可独立配置 `TASK_EXAMPLE_SIGNING_SECRET`；多实例需使用相同密钥。轮换密钥会使尚未发布的生成凭据失效。
+3. 使用教师账号真实生成、试运行并发布一个任务，再用学生账号验证配套示例。若数据库尚未升级，接口返回明确错误，不会先发布缺少示例的项目。
+
+本地检查：
+
+```bash
+pnpm exec tsx scripts/check-workflow-examples.ts
+pnpm exec tsx scripts/check-task-example-review.ts
+pnpm validate
+pnpm build
+```
+
+审核测试使用真实路由和工作流引擎，外部身份、AI、数据库使用模拟边界；不能替代部署环境的真实生成与入库联调。

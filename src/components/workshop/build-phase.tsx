@@ -19,6 +19,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import {
   AlertTriangle,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -34,6 +35,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CanvasNode, sourceHandlesFor, type WorkflowNode } from './canvas-node';
 import { AiMentorPanel } from './ai-mentor';
+import { WorkflowExamplesDialog } from './workflow-examples';
 import {
   NODE_CATEGORY_NAMES,
   NODE_TYPE_DEFS,
@@ -113,6 +115,7 @@ function BuildPhaseInner({
   const [running, setRunning] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [inputValues, setInputValues] = useState<Record<string, string>>({});
+  const [examplesOpen, setExamplesOpen] = useState(false);
 
   const skipSaveRef = useRef(false);
   const initializedRef = useRef(false);
@@ -397,7 +400,10 @@ function BuildPhaseInner({
         )}
 
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="flex min-h-11 items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 shadow-[0_2px_8px_rgba(17,35,53,0.025)]">
+          <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 shadow-[0_2px_8px_rgba(17,35,53,0.025)]">
+            <Button size="sm" variant="outline" onClick={() => setExamplesOpen(true)} className="h-8 border-primary/25 bg-primary/5 text-xs text-primary">
+              <BookOpen className="h-3.5 w-3.5" />参考示例
+            </Button>
             <Button
               size="sm"
               onClick={() => void runPreview()}
@@ -519,6 +525,9 @@ function BuildPhaseInner({
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                     一般从「开始」节点起步，接入「信息输入」收集数据，再用「条件判断」分情况给出反馈，最后接「结果输出」。
                   </p>
+                  <Button variant="outline" size="sm" className="mt-4 text-xs" onClick={() => setExamplesOpen(true)}>
+                    <BookOpen className="h-3.5 w-3.5" />先看一个相似示例
+                  </Button>
                 </div>
               </div>
             )}
@@ -563,6 +572,7 @@ function BuildPhaseInner({
         </aside>
       </div>
 
+      <WorkflowExamplesDialog task={task} open={examplesOpen} onOpenChange={setExamplesOpen} />
       <ExecutionDrawer
         open={drawerOpen}
         onToggle={() => setDrawerOpen((v) => !v)}

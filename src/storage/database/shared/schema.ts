@@ -1,3 +1,4 @@
+import type { ApprovedWorkflowExample } from '@/lib/workflow/example-review';
 import {
   index,
   integer,
@@ -81,6 +82,7 @@ export const knowledgePoints = pgTable(
 export const projectTasks = pgTable(
   'project_tasks',
   {
+    approvedExample: jsonb('approved_example').$type<ApprovedWorkflowExample>(),
     id: id(),
     title: varchar({ length: 200 }).notNull(),
     scene: varchar({ length: 120 }).notNull(),

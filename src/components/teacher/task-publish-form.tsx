@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
+import { TaskExampleReview } from './task-example-review';
+import { normalizeExampleTask, parseWorkflowExample, type ExampleDraft } from '@/lib/workflow/example-review';
 
 const DEFAULT_RUBRIC = [
   { name: '需求理解与分解', description: '能否把真实问题拆解为清晰的输入、处理、输出环节' },
@@ -21,6 +23,18 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [exampleDraft, setExampleDraft] = useState<ExampleDraft | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [exampleReviewed, setExampleReviewed] = useState(false);
+  const [exampleHasRun, setExampleHasRun] = useState(false);
+  const [exampleFeedback, setExampleFeedback] = useState('');
+  const generationVersion = useRef(0);
+  function invalidateExample() {
+    generationVersion.current++;
+    setExampleDraft(null);
+    setExampleReviewed(false);
+    setExampleHasRun(false);
+  }
   const [form, setForm] = useState({
     title: '',
     scene: '',
@@ -34,8 +48,31 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
   });
   const [rubric, setRubric] = useState(DEFAULT_RUBRIC.map((r) => ({ ...r })));
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    invalidateExample();
     setForm((f) => ({ ...f, [key]: e.target.value }));
+  };
+  function taskPayload() {
+    return { ...form, recommendedFeatures: form.recommendedFeatures.split(/[；;\n]/).map((s) => s.trim()).filter(Boolean) };
+  }
+  async function generateExample() {
+    setError('');
+    let task;
+    try { task = normalizeExampleTask(taskPayload()); }
+    catch (error) { setError(error instanceof Error ? error.message : '请先填写项目内容'); return; }
+    invalidateExample();
+    const version = generationVersion.current;
+    setGenerating(true);
+    try {
+      const response = await fetch('/api/tasks/example', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...task, feedback: exampleFeedback }) });
+      const data = await response.json() as { error?: string; example?: unknown; receipt?: string };
+      if (version !== generationVersion.current) return;
+      if (!response.ok || !data.receipt) throw new Error(data.error ?? '示例生成失败，请重试');
+      setExampleDraft({ example: parseWorkflowExample(data.example), receipt: data.receipt });
+    } catch (error) {
+      if (version === generationVersion.current) setError(error instanceof Error ? error.message : '生成失败，请重试');
+    } finally { setGenerating(false); }
+  }
 
   async function submit() {
     setError('');
@@ -43,17 +80,17 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
       setError('请完整填写带 * 的必填项');
       return;
     }
+    if (!exampleDraft || !exampleReviewed || !exampleHasRun) { setError('请先生成、试运行并审核配套示例'); return; }
     setSubmitting(true);
     try {
       const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...form,
-          recommendedFeatures: form.recommendedFeatures
-            .split(/[；;\n]/)
-            .map((s) => s.trim())
-            .filter(Boolean),
+          ...taskPayload(),
+          example: exampleDraft.example,
+          exampleReceipt: exampleDraft.receipt,
+          exampleReviewed,
           rubric,
         }),
       });
@@ -62,6 +99,9 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
         setError(data.error ?? '发布失败');
         return;
       }
+      invalidateExample();
+      setExampleFeedback('');
+      setRubric(DEFAULT_RUBRIC.map((r) => ({ ...r })));
       setOpen(false);
       setForm({
         title: '',
@@ -100,7 +140,8 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
 
   return (
     <Card>
-      <CardContent className="space-y-4 p-6">
+      <CardContent className="p-6">
+        <fieldset disabled={submitting} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label>任务标题 *</Label>
@@ -166,13 +207,13 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
                 <Input
                   value={item.name}
                   onChange={(e) =>
-                    setRubric((r) => r.map((it, j) => (j === i ? { ...it, name: e.target.value } : it)))
+                    { invalidateExample(); setRubric((r) => r.map((it, j) => (j === i ? { ...it, name: e.target.value } : it))); }
                   }
                 />
                 <Input
                   value={item.description}
                   onChange={(e) =>
-                    setRubric((r) => r.map((it, j) => (j === i ? { ...it, description: e.target.value } : it)))
+                    { invalidateExample(); setRubric((r) => r.map((it, j) => (j === i ? { ...it, description: e.target.value } : it))); }
                   }
                 />
               </div>
@@ -180,16 +221,21 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
           </div>
         </div>
 
+        <TaskExampleReview draft={exampleDraft} generating={generating} reviewed={exampleReviewed} hasRun={exampleHasRun}
+          feedback={exampleFeedback} disabled={submitting} onGenerate={() => void generateExample()}
+          onFeedback={setExampleFeedback} onReviewed={setExampleReviewed} onRun={() => setExampleHasRun(true)} />
+
         {error && <p className="text-xs text-[#b3492f]">{error}</p>}
 
         <div className="flex gap-2">
-          <Button className="bg-[#3e5c82] text-white hover:bg-[#35496a]" disabled={submitting} onClick={() => void submit()}>
-            {submitting ? '发布中…' : '确认发布'}
+          <Button className="bg-[#3e5c82] text-white hover:bg-[#35496a]" disabled={submitting || generating || !exampleReviewed} onClick={() => void submit()}>
+            {submitting ? '发布中…' : '审核通过并发布项目'}
           </Button>
           <Button variant="outline" onClick={() => setOpen(false)}>
             取消
           </Button>
         </div>
+        </fieldset>
       </CardContent>
     </Card>
   );

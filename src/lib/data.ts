@@ -1,3 +1,4 @@
+import { parseWorkflowExample, type ApprovedWorkflowExample } from './workflow/example-review';
 import { getSupabaseAdminClient } from '@/lib/supabase-client';
 import type { WFGraph } from '@/lib/workflow/engine';
 import type {
@@ -13,8 +14,17 @@ import type {
 
 const db = () => getSupabaseAdminClient();
 
+function readApprovedExample(raw: unknown): ApprovedWorkflowExample | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Record<string, unknown>;
+  if (value.source !== 'ai' || typeof value.reviewedBy !== 'string' || typeof value.reviewedAt !== 'string') return null;
+  try { return { example: parseWorkflowExample(value.example), source: 'ai', reviewedBy: value.reviewedBy, reviewedAt: value.reviewedAt }; }
+  catch { return null; }
+}
+
 function toTaskInfo(row: Record<string, unknown>): TaskInfo {
   return {
+    approvedExample: readApprovedExample(row.approved_example),
     id: String(row.id),
     title: String(row.title),
     scene: String(row.scene),
