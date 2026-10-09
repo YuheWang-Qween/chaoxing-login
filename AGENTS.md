@@ -106,6 +106,17 @@ dev 预览与线上部署连**不同的 Supabase 库**，用户（如王雨荷�
 - **同步方法**：改种子数据后，跑 `pnpm exec tsx scripts/export-seed-sql.ts` 从 develop 库导出幂等 INSERT SQL（`/tmp/seed-product.sql`），再拆条用 exec_sql 写入 product 库。绝不能凭记忆手写 ID——数据 ID 必须以导出数据为准。
 - 表结构两库一致（同一 drizzle schema 推送）；auth 用户两边独立。
 
+## AI 配套示例（教师生成 → 审核签发 → 学生消费）
+
+- 链路：教师 `POST /api/tasks/example`（真实 LLM doubao-seed-2-0-pro 生成 WorkflowExample + HMAC 回执）→ 教师试运行审核 → `POST /api/tasks` 携带 example+exampleReceipt+exampleReviewed:true → 服务端 `verifyExampleDraft`（防篡改/防过期/绑定教师与任务摘要）+ `checkWorkflowExample`（结构+分支覆盖+测试实跑比对）→ `project_tasks.approved_example` jsonb 落库 → 学生工坊"本项目配套示例"消费
+- 回执签名密钥 `TASK_EXAMPLE_SIGNING_SECRET`，缺省回落 `COZE_SUPABASE_SERVICE_ROLE_KEY`；示例 24h 过期，改动任务或示例即失效
+- **数据库迁移**：`scripts/migrations/20261009-task-approved-example.sql`（ADD COLUMN approved_example jsonb）已于 2026-10-09 在 develop 与 product 两库执行并验证
+- **引擎硬约束（生成示例必须遵守，提示词已写进 `src/lib/ai/task-example.ts`）**：
+  - condition/compare 只支持数字比较，文本等值判断（哪怕两分支）必须用 switch
+  - 输入节点的值在测试执行中固定不变（重复经过返回同一值），循环体内不能放 input 节点，不能设计"多轮不同输入直到退出"的结构；示例用"单次输入 → 分支 → 输出"可测结构，多轮交互写进 transfer 说明
+- 联调脚本：`scripts/check-workflow-examples.ts`（校验 8 个内置示例 30 用例）、`scripts/check-task-example-review.ts`（mock 边界的路由级全链路检查，含 AI 修复重试/审核门/签名防篡改/过期/原子发布/库错误降级）
+- 验证记录（2026-10-09）：真实 API 生成→发布→落库→学生页 RSC 载荷含 approvedExample 全部通过；篡改回执 400、未审核 400；develop 库留有一条带示例的演示任务"校园垃圾分类查询助手"（0f816b48）及其学生项目
+
 ## 种子数据
 
 - `src/lib/seed-content.ts`：教材、章节、知识点（库内锚点数据，UI 已不读取）、示例任务与 `EXTRA_TASKS`（追加任务入口）
