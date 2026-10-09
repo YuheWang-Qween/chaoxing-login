@@ -49,7 +49,7 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
 
   if (projects.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+      <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
         还没有学生创建项目。发布任务后，等学生加入即可看到他们的创作进展。
       </div>
     );
@@ -58,44 +58,44 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
   return (
     <div className="space-y-3">
       {projects.map((p) => (
-        <div key={p.id} className="rounded-xl border border-slate-200 bg-white p-4">
+        <div key={p.id} className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-slate-800">{p.productName ?? '未命名产品'}</span>
+                <span className="text-sm font-medium text-foreground">{p.productName ?? '未命名产品'}</span>
                 <ProjectStatusBadge status={p.status} />
                 {p.status === 'graded' && (
-                  <span className="rounded-full bg-[#2e7d5b]/10 px-2 py-0.5 text-[11px] text-[#2e7d5b]">
+                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] text-success">
                     {p.grade}
                   </span>
                 )}
               </div>
-              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <span>
                   {p.studentName ?? '学生'} · 任务：{p.taskTitle}
                 </span>
                 {p.studentRole === 'teacher' ? (
-                  <span className="rounded border border-[#b07c2a]/40 bg-[#b07c2a]/10 px-1.5 py-0.5 text-[10px] text-[#8a5f1e]">
+                  <span className="rounded border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[10px] text-warning">
                     教师体验
                   </span>
                 ) : null}
               </p>
               {p.teacherFeedback && (
-                <p className="mt-2 rounded-lg bg-slate-50 p-2 text-xs leading-relaxed text-slate-600">
+                <p className="mt-2 rounded-lg bg-muted p-2 text-xs leading-relaxed text-secondary-foreground">
                   已有评价：{p.teacherFeedback}
                 </p>
               )}
             </div>
             <Link
               href={`/workshop/${p.id}`}
-              className="shrink-0 text-xs text-[#3e5c82] hover:underline"
+              className="shrink-0 text-xs text-primary hover:underline"
             >
               查看工坊 →
             </Link>
           </div>
 
           {['submitted'].includes(p.status) && (
-            <div className="mt-3 border-t border-slate-100 pt-3">
+            <div className="mt-3 border-t border-border pt-3">
               {reviewing === p.id ? (
                 <div className="space-y-2">
                   <Textarea
@@ -111,8 +111,8 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
                         onClick={() => setGrade(g)}
                         className={`rounded-full px-3 py-1 text-xs transition-colors ${
                           grade === g
-                            ? 'bg-[#3e5c82] text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-secondary-foreground hover:bg-muted'
                         }`}
                       >
                         {g}
@@ -124,7 +124,7 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
                       </Button>
                       <Button
                         size="sm"
-                        className="bg-[#3e5c82] text-white hover:bg-[#35496a]"
+                        className="bg-primary text-primary-foreground hover:bg-primary/85"
                         disabled={submitting}
                         onClick={() => void submit(p.id)}
                       >
@@ -132,7 +132,7 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
                       </Button>
                     </div>
                   </div>
-                  {error && <p className="text-xs text-[#b3492f]">{error}</p>}
+                  {error && <p className="text-xs text-destructive">{error}</p>}
                 </div>
               ) : (
                 <Button

@@ -42,11 +42,11 @@ export function sourceHandlesFor(
 }
 
 const HANDLE_COLORS: Record<string, string> = {
-  true: '#2e7d5b',
-  false: '#b3492f',
-  loop: '#3e5c82',
-  exit: '#8a97a6',
-  default: '#8a97a6',
+  true: '#9bcbb2',
+  false: '#e5a38f',
+  loop: '#91c6c5',
+  exit: '#91a5a2',
+  default: '#91a5a2',
 };
 
 export function configSummary(nodeType: string, config: Record<string, string | string[]>): string {
@@ -89,20 +89,20 @@ export function configSummary(nodeType: string, config: Record<string, string | 
 export function CanvasNode({ data, selected }: NodeProps<WorkflowNode>) {
   const def = getNodeType(data.nodeType);
   const accent = {
-    basic: '#2859c5',
-    data: '#2e7d5b',
-    compute: '#6b5cb8',
-    select: '#b07c2a',
-    loop: '#c0653d',
-    extend: '#60758a',
+    basic: '#91c6c5',
+    data: '#9bcbb2',
+    compute: '#b7aad5',
+    select: '#d4bc91',
+    loop: '#d9a189',
+    extend: '#91a5a2',
   }[def?.category ?? 'extend'];
   const sources = sourceHandlesFor(data.nodeType, data.config);
   const summary = configSummary(data.nodeType, data.config);
   const borderClass = data.hasError
-    ? 'border-[#b3492f] ring-2 ring-[#b3492f]/15'
+    ? 'border-destructive ring-2 ring-destructive/15'
     : data.hasWarning
-      ? 'border-[#b07c2a] ring-2 ring-[#b07c2a]/15'
-      : 'border-slate-200';
+      ? 'border-warning ring-2 ring-warning/15'
+      : 'border-border';
 
   const handleTop = (index: number, total: number) => {
     if (total === 1) return '50%';
@@ -112,22 +112,22 @@ export function CanvasNode({ data, selected }: NodeProps<WorkflowNode>) {
 
   return (
     <div
-      className={`relative w-56 overflow-hidden rounded-xl border bg-white shadow-[0_6px_18px_rgba(17,35,53,0.08)] transition-all ${borderClass} ${
+      className={`relative w-56 overflow-hidden rounded-xl border bg-card shadow-[0_6px_18px_rgba(17,35,53,0.08)] transition-all ${borderClass} ${
         selected ? 'border-primary/50 shadow-[0_10px_24px_rgba(40,89,197,0.14)] ring-2 ring-primary/15' : ''
-      } ${data.executed ? 'ring-2 ring-[#2e7d5b]/40' : ''}`}
+      } ${data.executed ? 'ring-2 ring-success/40' : ''}`}
     >
       <span className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: accent }} />
       {data.nodeType !== 'start' && (
-        <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !border-slate-400 !bg-white" />
+        <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !border-border !bg-card" />
       )}
-      <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 pl-4">
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[8px] font-semibold text-slate-500">
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2.5 pl-4">
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-muted font-mono text-[8px] font-semibold text-muted-foreground">
           {data.nodeType.slice(0, 2).toUpperCase()}
         </span>
-        <span className="truncate text-sm font-semibold text-slate-800">{data.name}</span>
+        <span className="truncate text-sm font-semibold text-foreground">{data.name}</span>
       </div>
-      <div className="bg-[#fafbfc] px-3 py-2.5 pl-4 font-mono text-[10px] leading-relaxed text-slate-600">
-        {summary || <span className="text-slate-400">无参数</span>}
+      <div className="bg-muted px-3 py-2.5 pl-4 font-mono text-[10px] leading-relaxed text-secondary-foreground">
+        {summary || <span className="text-muted-foreground">无参数</span>}
       </div>
       {sources.map((s, i) => (
         <Handle
@@ -137,8 +137,8 @@ export function CanvasNode({ data, selected }: NodeProps<WorkflowNode>) {
           position={Position.Right}
           style={{
             top: handleTop(i, sources.length),
-            background: HANDLE_COLORS[s.id] ?? '#3e5c82',
-            border: '1.5px solid #ffffff',
+            background: HANDLE_COLORS[s.id] ?? '#91c6c5',
+            border: '1.5px solid #141c1d',
           }}
           className="!h-2.5 !w-2.5"
         />
@@ -148,7 +148,7 @@ export function CanvasNode({ data, selected }: NodeProps<WorkflowNode>) {
           {sources.map((s, i) => (
             <span
               key={s.id}
-              className="absolute text-[9px] text-slate-500"
+              className="absolute text-[9px] text-muted-foreground"
               style={{ right: 10, top: `calc(${handleTop(i, sources.length)} - 6px)` }}
             >
               {s.label}

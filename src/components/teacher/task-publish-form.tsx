@@ -126,11 +126,11 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
-          <p className="text-sm text-slate-600">当前已发布 {publishedCount} 个任务</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-sm text-secondary-foreground">当前已发布 {publishedCount} 个任务</p>
+          <p className="text-xs text-muted-foreground">
             发布后任务会出现在学生的项目广场，学生加入即可开始「构想 → 分析 → 搭建 → 提交」完整流程。
           </p>
-          <Button className="bg-[#3e5c82] text-white hover:bg-[#35496a]" onClick={() => setOpen(true)}>
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/85" onClick={() => setOpen(true)}>
             发布新任务
           </Button>
         </CardContent>
@@ -225,10 +225,10 @@ export function TaskPublishForm({ publishedCount }: { publishedCount: number }) 
           feedback={exampleFeedback} disabled={submitting} onGenerate={() => void generateExample()}
           onFeedback={setExampleFeedback} onReviewed={setExampleReviewed} onRun={() => setExampleHasRun(true)} />
 
-        {error && <p className="text-xs text-[#b3492f]">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
 
         <div className="flex gap-2">
-          <Button className="bg-[#3e5c82] text-white hover:bg-[#35496a]" disabled={submitting || generating || !exampleReviewed} onClick={() => void submit()}>
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/85" disabled={submitting || generating || !exampleReviewed} onClick={() => void submit()}>
             {submitting ? '发布中…' : '审核通过并发布项目'}
           </Button>
           <Button variant="outline" onClick={() => setOpen(false)}>

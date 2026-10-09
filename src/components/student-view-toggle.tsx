@@ -38,7 +38,7 @@ export function StudentViewToggle({ mode }: { mode: 'enter' | 'exit' }) {
       size="sm"
       onClick={toggle}
       disabled={loading}
-      className="border-[#b07c2a]/40 bg-white text-[#8a5f1e] hover:bg-[#b07c2a]/10"
+      className="border-warning/40 bg-card text-warning hover:bg-warning/10"
     >
       <Undo2 className="mr-1 h-3.5 w-3.5" />
       退出学生视角

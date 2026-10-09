@@ -357,17 +357,17 @@ function BuildPhaseInner({
   })).filter((g) => g.defs.length > 0);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#eef1f5]">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="flex min-h-0 flex-1">
         {!readOnly && (
-          <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white lg:flex">
-            <div className="border-b border-slate-100 px-4 py-3">
-              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-primary">Phase 03 · Build</p>
-              <p className="mt-1 text-sm font-semibold text-slate-800">流程节点</p>
+          <aside className="hidden w-48 shrink-0 flex-col overflow-y-auto border-r border-border bg-card lg:flex">
+            <div className="border-b border-border px-4 py-3">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-primary">第三步 · 搭建流程</p>
+              <p className="mt-1 text-sm font-semibold text-foreground">流程节点</p>
             </div>
             {paletteGroups.map((group) => (
               <div key={group.category} className="px-3 pt-3">
-                <div className="px-1 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                <div className="px-1 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   {NODE_CATEGORY_NAMES[group.category]}
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -377,11 +377,11 @@ function BuildPhaseInner({
                         key={def.type}
                         type="button"
                         onClick={() => addNode(def)}
-                        className="w-full rounded-lg border border-slate-200 bg-[#fafbfc] px-2 py-2 text-left transition-all hover:-translate-y-px hover:border-primary/35 hover:bg-[#edf2fb]"
+                        className="w-full rounded-lg border border-border bg-muted px-2 py-2 text-left transition-all hover:-translate-y-px hover:border-primary/35 hover:bg-accent"
                         title={def.description}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-medium text-slate-700">
+                          <span className="text-[11px] font-medium text-secondary-foreground">
                             {def.name}
                           </span>
                         </div>
@@ -392,15 +392,15 @@ function BuildPhaseInner({
               </div>
             ))}
 
-            <div className="mt-auto border-t border-slate-100 bg-[#f8fafc] p-3">
-              <div className="text-[10px] font-medium uppercase tracking-wide text-slate-400">任务要求</div>
-              <p className="mt-1 line-clamp-4 text-[11px] leading-relaxed text-slate-500">{task.completionCriteria}</p>
+            <div className="mt-auto border-t border-border bg-muted p-3">
+              <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">任务要求</div>
+              <p className="mt-1 line-clamp-4 text-[11px] leading-relaxed text-muted-foreground">{task.completionCriteria}</p>
             </div>
           </aside>
         )}
 
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 shadow-[0_2px_8px_rgba(17,35,53,0.025)]">
+          <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2 shadow-[0_2px_8px_rgba(17,35,53,0.025)]">
             <Button size="sm" variant="outline" onClick={() => setExamplesOpen(true)} className="h-8 border-primary/25 bg-primary/5 text-xs text-primary">
               <BookOpen className="h-3.5 w-3.5" />参考示例
             </Button>
@@ -408,7 +408,7 @@ function BuildPhaseInner({
               size="sm"
               onClick={() => void runPreview()}
               disabled={running || readOnly || nodes.length === 0}
-              className="h-8 bg-[#23775b] text-xs hover:bg-[#1d644c]"
+              className="h-8 bg-success text-xs hover:bg-success/85"
             >
               <Play className="mr-1 h-3.5 w-3.5" />
               {running ? '运行中…' : '运行预览'}
@@ -418,41 +418,41 @@ function BuildPhaseInner({
               variant="outline"
               onClick={() => void saveGraph(true)}
               disabled={readOnly || nodes.length === 0}
-              className="h-8 border-slate-300 text-xs"
+              className="h-8 border-border text-xs"
             >
               <Save className="mr-1 h-3.5 w-3.5" />
               保存版本
             </Button>
             <div className="ml-2 flex items-center gap-1.5 text-[11px]">
-              {saveState === 'saving' && <span className="text-slate-400">自动保存中…</span>}
-              {saveState === 'dirty' && <span className="text-[#b07c2a]">有未保存的修改…</span>}
+              {saveState === 'saving' && <span className="text-muted-foreground">自动保存中…</span>}
+              {saveState === 'dirty' && <span className="text-warning">有未保存的修改…</span>}
               {saveState === 'saved' && (
-                <span className="flex items-center gap-1 text-slate-400">
-                  <CheckCircle2 className="h-3 w-3 text-[#2e7d5b]" />
+                <span className="flex items-center gap-1 text-muted-foreground">
+                  <CheckCircle2 className="h-3 w-3 text-success" />
                   已自动保存
                 </span>
               )}
-              {saveState === 'error' && <span className="text-[#b3492f]">{saveError}</span>}
+              {saveState === 'error' && <span className="text-destructive">{saveError}</span>}
             </div>
             <button
               type="button"
               onClick={() => setIssuesOpen((v) => !v)}
-              className="ml-auto flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] hover:bg-slate-50"
+              className="ml-auto flex h-8 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-[11px] hover:bg-muted"
             >
               逻辑检查
               {errorIssues.length > 0 && (
-                <span className="flex items-center gap-0.5 text-[#b3492f]">
+                <span className="flex items-center gap-0.5 text-destructive">
                   <XCircle className="h-3 w-3" />
                   {errorIssues.length}
                 </span>
               )}
               {warningIssues.length > 0 && (
-                <span className="flex items-center gap-0.5 text-[#b07c2a]">
+                <span className="flex items-center gap-0.5 text-warning">
                   <AlertTriangle className="h-3 w-3" />
                   {warningIssues.length}
                 </span>
               )}
-              {issues.length === 0 && <span className="text-[#2e7d5b]">通过</span>}
+              {issues.length === 0 && <span className="text-success">通过</span>}
               {issuesOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
             {!readOnly && (
@@ -463,19 +463,19 @@ function BuildPhaseInner({
           </div>
 
           {issuesOpen && (
-            <div className="max-h-40 overflow-y-auto border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <div className="max-h-40 overflow-y-auto border-b border-border bg-muted px-3 py-2 text-xs">
               {issues.length === 0 ? (
-                <p className="text-[#2e7d5b]">任务流结构检查通过，可以运行预览了。</p>
+                <p className="text-success">任务流结构检查通过，可以运行预览了。</p>
               ) : (
                 <ul className="space-y-1">
                   {issues.map((issue, i) => (
                     <li key={i} className="flex items-start gap-1.5">
                       {issue.level === 'error' ? (
-                        <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b3492f]" />
+                        <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive" />
                       ) : (
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b07c2a]" />
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
                       )}
-                      <span className={issue.level === 'error' ? 'text-[#b3492f]' : 'text-[#8a6220]'}>
+                      <span className={issue.level === 'error' ? 'text-destructive' : 'text-warning'}>
                         {issue.nodeName ? `「${issue.nodeName}」` : ''}
                         {issue.message}
                       </span>
@@ -507,22 +507,22 @@ function BuildPhaseInner({
               defaultEdgeOptions={{ type: 'smoothstep' }}
               deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
             >
-              <Background variant={BackgroundVariant.Dots} gap={24} size={1.1} color="#cbd6e2" />
+              <Background variant={BackgroundVariant.Dots} gap={24} size={1.1} color="#2b3e3d" />
               <Controls showInteractive={false} />
               <MiniMap
                 pannable
                 zoomable
-                className="!bottom-3 !right-3"
-                maskColor="rgba(247, 249, 251, 0.75)"
+                className="!bottom-3 !right-3 hidden sm:block"
+                maskColor="rgba(11, 15, 16, 0.75)"
               />
             </ReactFlow>
 
             {nodes.length === 0 && !readOnly && (
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="max-w-sm rounded-2xl border border-dashed border-slate-300 bg-white/95 p-6 text-center shadow-[0_12px_35px_rgba(17,35,53,0.06)]">
-                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf0fb] text-primary"><Plus className="h-4 w-4" /></span>
-                  <p className="mt-3 text-sm font-semibold text-slate-800">从左侧选择节点，搭出你的产品流程</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                <div className="max-w-sm rounded-2xl border border-dashed border-border bg-card/95 p-6 text-center shadow-[0_12px_35px_rgba(17,35,53,0.06)]">
+                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary"><Plus className="h-4 w-4" /></span>
+                  <p className="mt-3 text-sm font-semibold text-foreground">从左侧选择节点，搭出你的产品流程</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                     一般从「开始」节点起步，接入「信息输入」收集数据，再用「条件判断」分情况给出反馈，最后接「结果输出」。
                   </p>
                   <Button variant="outline" size="sm" className="mt-4 text-xs" onClick={() => setExamplesOpen(true)}>
@@ -534,7 +534,7 @@ function BuildPhaseInner({
           </div>
         </div>
 
-        <aside className="hidden w-96 shrink-0 flex-col border-l border-slate-200 bg-white shadow-[-10px_0_30px_rgba(17,35,53,0.035)] md:flex">
+        <aside className="hidden w-80 shrink-0 flex-col border-l border-border bg-card md:flex">
           {rightTab === 'config' && selectedNode ? (
             <NodeConfigPanel
               node={selectedNode}
@@ -558,7 +558,7 @@ function BuildPhaseInner({
               placeholder="搭建遇到困难？描述问题，导师会给你启发…"
             />
           )}
-          <div className="flex border-t border-slate-200 text-xs">
+          <div className="flex border-t border-border text-xs">
             <TabButton active={rightTab === 'mentor'} onClick={() => setRightTab('mentor')}>
               AI 导师
             </TabButton>
@@ -618,7 +618,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={`flex-1 py-2 transition-colors ${
-        active ? 'border-t-2 border-primary bg-[#f8fafc] font-medium text-primary' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+        active ? 'border-t-2 border-primary bg-muted font-medium text-primary' : 'text-muted-foreground hover:bg-muted hover:text-secondary-foreground'
       }`}
     >
       {children}
@@ -646,12 +646,12 @@ function NodeConfigPanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-700">{def.name} 配置</span>
+        <span className="text-sm font-medium text-secondary-foreground">{def.name} 配置</span>
         {!readOnly && def.type !== 'start' && (
           <button
             type="button"
             onClick={onDelete}
-            className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#b3492f] hover:bg-[#b3492f]/5"
+            className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-destructive hover:bg-destructive/5"
           >
             <Trash2 className="h-3 w-3" />
             删除节点
@@ -659,18 +659,18 @@ function NodeConfigPanel({
         )}
       </div>
 
-      <div className="mt-2 rounded-lg border border-[#e9dfc8] bg-[#fdfaf3]/70 p-2.5 text-[11px] leading-relaxed text-[#8a6220]">
+      <div className="mt-2 rounded-lg border border-warning/25 bg-warning-soft/70 p-2.5 text-[11px] leading-relaxed text-warning">
         {def.knowledgeHint}
       </div>
 
       <div className="mt-3 space-y-3">
         <label className="block">
-          <span className="mb-1 block text-xs text-slate-500">节点名称</span>
+          <span className="mb-1 block text-xs text-muted-foreground">节点名称</span>
           <Input
             value={node.data.name}
             disabled={readOnly}
             onChange={(e) => onNameChange(e.target.value)}
-            className="h-8 border-slate-200 text-sm"
+            className="h-8 border-border text-sm"
             maxLength={20}
           />
         </label>
@@ -680,11 +680,11 @@ function NodeConfigPanel({
             const cases = Array.isArray(config.cases) ? config.cases : [];
             return (
               <div key={field.key} className="block">
-                <span className="mb-1 block text-xs text-slate-500">
+                <span className="mb-1 block text-xs text-muted-foreground">
                   {field.label}
-                  {field.required && <span className="text-[#b3492f]"> *</span>}
+                  {field.required && <span className="text-destructive"> *</span>}
                 </span>
-                {field.help && <p className="mb-1 text-[10px] text-slate-400">{field.help}</p>}
+                {field.help && <p className="mb-1 text-[10px] text-muted-foreground">{field.help}</p>}
                 <div className="space-y-1.5">
                   {cases.map((c, i) => (
                     <div key={i} className="flex items-center gap-1">
@@ -696,14 +696,14 @@ function NodeConfigPanel({
                           next[i] = e.target.value;
                           onConfigChange(field.key, next);
                         }}
-                        className="h-8 flex-1 border-slate-200 text-sm"
+                        className="h-8 flex-1 border-border text-sm"
                         maxLength={12}
                       />
                       {!readOnly && (
                         <button
                           type="button"
                           onClick={() => onConfigChange(field.key, cases.filter((_, j) => j !== i))}
-                          className="rounded p-1 text-slate-400 hover:text-[#b3492f]"
+                          className="rounded p-1 text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -714,7 +714,7 @@ function NodeConfigPanel({
                     <button
                       type="button"
                       onClick={() => onConfigChange(field.key, [...cases, ''])}
-                      className="flex items-center gap-1 text-[11px] text-[#3e5c82] hover:underline"
+                      className="flex items-center gap-1 text-[11px] text-primary hover:underline"
                     >
                       <Plus className="h-3 w-3" />
                       添加情况
@@ -730,17 +730,17 @@ function NodeConfigPanel({
 
           return (
             <label key={field.key} className="block">
-              <span className="mb-1 block text-xs text-slate-500">
+              <span className="mb-1 block text-xs text-muted-foreground">
                 {field.label}
-                {field.required && <span className="text-[#b3492f]"> *</span>}
+                {field.required && <span className="text-destructive"> *</span>}
               </span>
-              {field.help && <p className="mb-1 text-[10px] text-slate-400">{field.help}</p>}
+              {field.help && <p className="mb-1 text-[10px] text-muted-foreground">{field.help}</p>}
               {field.type === 'select' && field.options ? (
                 <select
                   value={stringValue}
                   disabled={readOnly}
                   onChange={(e) => onConfigChange(field.key, e.target.value)}
-                  className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3e5c82]/20 disabled:bg-slate-50"
+                  className="h-8 w-full rounded-md border border-border bg-card px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-muted"
                 >
                   {field.options.map((opt) => (
                     <option key={opt} value={opt}>
@@ -755,7 +755,7 @@ function NodeConfigPanel({
                     disabled={readOnly}
                     onChange={(e) => onConfigChange(field.key, e.target.value)}
                     placeholder={field.placeholder}
-                    className="min-h-[64px] border-slate-200 text-sm"
+                    className="min-h-[64px] border-border text-sm"
                     maxLength={200}
                   />
                 ) : (
@@ -765,7 +765,7 @@ function NodeConfigPanel({
                     disabled={readOnly}
                     onChange={(e) => onConfigChange(field.key, e.target.value)}
                     placeholder={field.placeholder}
-                    className="h-8 border-slate-200 text-sm"
+                    className="h-8 border-border text-sm"
                     maxLength={100}
                   />
                 )
@@ -776,7 +776,7 @@ function NodeConfigPanel({
                   disabled={readOnly}
                   onChange={(e) => onConfigChange(field.key, e.target.value)}
                   placeholder={field.placeholder}
-                  className="h-8 border-slate-200 text-sm"
+                  className="h-8 border-border text-sm"
                   maxLength={100}
                 />
               )}
@@ -785,11 +785,11 @@ function NodeConfigPanel({
         })}
       </div>
 
-      <div className="mt-4 border-t border-slate-100 pt-3">
-        <div className="mb-1 text-[10px] uppercase tracking-wide text-slate-400">出口连线</div>
+      <div className="mt-4 border-t border-border pt-3">
+        <div className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">出口连线</div>
         <div className="flex flex-wrap gap-1.5">
           {sourceHandlesFor(node.data.nodeType, config).map((h) => (
-            <span key={h.id} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">
+            <span key={h.id} className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-secondary-foreground">
               {h.label || '下一步'}
             </span>
           ))}
@@ -802,19 +802,19 @@ function NodeConfigPanel({
 function RequirementPanel({ requirement }: { requirement: RequirementInfo | null }) {
   if (!requirement) {
     return (
-      <div className="p-4 text-xs leading-relaxed text-slate-500">
+      <div className="p-4 text-xs leading-relaxed text-muted-foreground">
         还没有确认的需求清单。回到「需求分析」阶段，和 AI 导师讨论后确认需求，再开始搭建。
       </div>
     );
   }
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="text-sm font-medium text-slate-700">{requirement.content.productName ?? '未命名产品'}</div>
+      <div className="text-sm font-medium text-secondary-foreground">{requirement.content.productName ?? '未命名产品'}</div>
       <div className="mt-3">
-        <div className="text-[10px] uppercase tracking-wide text-slate-400">功能清单</div>
+        <div className="text-[10px] uppercase tracking-wide text-muted-foreground">功能清单</div>
         <ul className="mt-1 space-y-1">
           {(requirement.content.features ?? []).map((f, i) => (
-            <li key={i} className="rounded-md border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-xs text-slate-600">
+            <li key={i} className="rounded-md border border-border bg-muted/60 px-2 py-1.5 text-xs text-secondary-foreground">
               {f}
             </li>
           ))}
@@ -822,10 +822,10 @@ function RequirementPanel({ requirement }: { requirement: RequirementInfo | null
       </div>
       {(requirement.content.dataFields ?? []).length > 0 && (
         <div className="mt-3">
-          <div className="text-[10px] uppercase tracking-wide text-slate-400">数据字段</div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">数据字段</div>
           <ul className="mt-1 space-y-1">
             {(requirement.content.dataFields ?? []).map((f, i) => (
-              <li key={i} className="text-xs text-slate-600">
+              <li key={i} className="text-xs text-secondary-foreground">
                 · {f}
               </li>
             ))}
@@ -834,16 +834,16 @@ function RequirementPanel({ requirement }: { requirement: RequirementInfo | null
       )}
       {requirement.content.feedbackRules && (
         <div className="mt-3">
-          <div className="text-[10px] uppercase tracking-wide text-slate-400">反馈规则</div>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">{requirement.content.feedbackRules}</p>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">反馈规则</div>
+          <p className="mt-1 text-xs leading-relaxed text-secondary-foreground">{requirement.content.feedbackRules}</p>
         </div>
       )}
       {requirement.aiSuggestions.length > 0 && (
-        <div className="mt-3 rounded-lg border border-[#e9dfc8] bg-[#fdfaf3]/70 p-2.5">
-          <div className="text-[10px] uppercase tracking-wide text-[#b07c2a]">AI 建议</div>
+        <div className="mt-3 rounded-lg border border-warning/25 bg-warning-soft/70 p-2.5">
+          <div className="text-[10px] uppercase tracking-wide text-warning">AI 建议</div>
           <ul className="mt-1 space-y-1">
             {requirement.aiSuggestions.map((s, i) => (
-              <li key={i} className="text-[11px] leading-relaxed text-[#8a6220]">
+              <li key={i} className="text-[11px] leading-relaxed text-warning">
                 · {s}
               </li>
             ))}
@@ -884,12 +884,12 @@ function ExecutionDrawer({
   const vars = result?.finalVars ?? {};
 
   return (
-    <div className={`flex shrink-0 flex-col border-t border-slate-200 bg-white transition-all ${open ? 'h-64' : 'h-9'}`}>
+    <div className={`flex shrink-0 flex-col border-t border-border bg-card transition-all ${open ? 'h-52' : 'h-9'}`}>
       <div className="flex h-9 shrink-0 items-center gap-2 px-3">
         <button
           type="button"
           onClick={onToggle}
-          className="flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+          className="flex items-center gap-1 text-xs font-medium text-secondary-foreground hover:text-foreground"
         >
           执行预览
           {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
@@ -897,13 +897,13 @@ function ExecutionDrawer({
         {result && (
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] ${
-              result.status === 'success' ? 'bg-[#2e7d5b]/10 text-[#2e7d5b]' : 'bg-[#b3492f]/10 text-[#b3492f]'
+              result.status === 'success' ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
             }`}
           >
             {result.status === 'success' ? '运行成功' : '运行出错'}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-2 text-[11px] text-slate-500">
+        <div className="ml-auto flex items-center gap-2 text-[11px] text-muted-foreground">
           <History className="h-3.5 w-3.5" />
           共 {executions.length} 次运行
         </div>
@@ -911,17 +911,17 @@ function ExecutionDrawer({
 
       {open && (
         <div className="flex min-h-0 flex-1">
-          <div className="w-64 shrink-0 overflow-y-auto border-r border-slate-100 p-3">
-            <div className="mb-2 text-[10px] uppercase tracking-wide text-slate-400">模拟使用者输入</div>
+          <div className="w-36 shrink-0 overflow-y-auto border-r border-border p-3 sm:w-56">
+            <div className="mb-2 text-[10px] uppercase tracking-wide text-muted-foreground">模拟使用者输入</div>
             {inputNodes.length === 0 ? (
-              <p className="text-[11px] leading-relaxed text-slate-400">
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
                 流程中还没有「信息输入」节点。添加后可以在这里模拟使用者的输入，运行你的产品。
               </p>
             ) : (
               <div className="space-y-2.5">
                 {inputNodes.map((n) => (
                   <label key={n.id} className="block">
-                    <span className="mb-0.5 block truncate text-[11px] text-slate-600">
+                    <span className="mb-0.5 block truncate text-[11px] text-secondary-foreground">
                       {String(n.data.config.label ?? n.data.name)}
                     </span>
                     <Input
@@ -929,7 +929,7 @@ function ExecutionDrawer({
                       value={inputValues[n.id] ?? String(n.data.config.defaultValue ?? '')}
                       disabled={readOnly}
                       onChange={(e) => onInputChange(n.id, e.target.value)}
-                      className="h-7 border-slate-200 text-xs"
+                      className="h-7 border-border text-xs"
                     />
                   </label>
                 ))}
@@ -937,7 +937,7 @@ function ExecutionDrawer({
                   size="sm"
                   onClick={onRun}
                   disabled={running || readOnly}
-                  className="h-7 w-full bg-[#2e7d5b] text-xs hover:bg-[#256a4b]"
+                  className="h-7 w-full bg-success text-xs hover:bg-success/85"
                 >
                   <Play className="mr-1 h-3 w-3" />
                   {running ? '运行中…' : '运行预览'}
@@ -947,7 +947,7 @@ function ExecutionDrawer({
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex shrink-0 gap-1 border-b border-slate-100 px-3 pt-1.5 text-[11px]">
+            <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 pt-1.5 text-[11px]">
               {(
                 [
                   ['preview', `产品预览${outputs.length > 0 ? `(${outputs.length})` : ''}`],
@@ -960,8 +960,8 @@ function ExecutionDrawer({
                   key={key}
                   type="button"
                   onClick={() => setTab(key)}
-                  className={`rounded-t-md px-2.5 py-1 ${
-                    tab === key ? 'border-b-2 border-[#3e5c82] font-medium text-[#3e5c82]' : 'text-slate-500'
+                  className={`shrink-0 whitespace-nowrap rounded-t-md px-2.5 py-1 ${
+                    tab === key ? 'border-b-2 border-primary font-medium text-primary' : 'text-muted-foreground'
                   }`}
                 >
                   {label}
@@ -973,20 +973,20 @@ function ExecutionDrawer({
               {tab === 'preview' && (
                 <div className="mx-auto max-w-sm space-y-2">
                   {outputs.length === 0 && !result?.error && (
-                    <p className="py-8 text-center text-slate-400">运行后，产品会在这里展示输出结果</p>
+                    <p className="py-8 text-center text-muted-foreground">运行后，产品会在这里展示输出结果</p>
                   )}
                   {outputs.map((o, i) => (
-                    <div key={i} className="rounded-xl rounded-bl-sm border border-slate-200 bg-[#f7f9fb] px-3 py-2 text-slate-700">
+                    <div key={i} className="rounded-xl rounded-bl-sm border border-border bg-muted px-3 py-2 text-secondary-foreground">
                       {o.text}
                     </div>
                   ))}
                   {result?.error && (
-                    <div className="rounded-lg border border-[#b3492f]/30 bg-[#b3492f]/5 px-3 py-2.5 text-[#b3492f]">
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-destructive">
                       <div className="font-medium">运行出错了</div>
                       <div className="mt-1 leading-relaxed">
                         「{result.error.nodeName || '节点'}」：{result.error.message}
                       </div>
-                      <div className="mt-1.5 text-[10px] text-[#8a6220]">
+                      <div className="mt-1.5 text-[10px] text-warning">
                         对照「执行轨迹」定位问题，也可以问问 AI 导师。
                       </div>
                     </div>
@@ -997,19 +997,19 @@ function ExecutionDrawer({
               {tab === 'trace' && (
                 <div>
                   {!result || result.trace.length === 0 ? (
-                    <p className="py-6 text-center text-slate-400">还没有执行记录</p>
+                    <p className="py-6 text-center text-muted-foreground">还没有执行记录</p>
                   ) : (
                     <ol className="space-y-1.5">
                       {result.trace.map((t, i) => (
-                        <li key={i} className="flex items-start gap-2 rounded-md bg-slate-50/70 px-2 py-1.5">
-                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#3e5c82]/10 text-[9px] font-medium text-[#3e5c82]">
+                        <li key={i} className="flex items-start gap-2 rounded-md bg-muted/70 px-2 py-1.5">
+                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[9px] font-medium text-primary">
                             {i + 1}
                           </span>
                           <div>
-                            <span className="font-medium text-slate-700">{t.nodeName}</span>
-                            <span className="ml-1.5 font-mono text-[11px] text-slate-500">{t.detail}</span>
+                            <span className="font-medium text-secondary-foreground">{t.nodeName}</span>
+                            <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">{t.detail}</span>
                             {t.branch && (
-                              <span className="ml-1.5 rounded bg-[#3e5c82]/10 px-1 py-0.5 text-[9px] text-[#3e5c82]">
+                              <span className="ml-1.5 rounded bg-primary/10 px-1 py-0.5 text-[9px] text-primary">
                                 走「{t.branch}」
                               </span>
                             )}
@@ -1024,20 +1024,20 @@ function ExecutionDrawer({
               {tab === 'vars' && (
                 <div>
                   {Object.keys(vars).length === 0 ? (
-                    <p className="py-6 text-center text-slate-400">暂无变量数据</p>
+                    <p className="py-6 text-center text-muted-foreground">暂无变量数据</p>
                   ) : (
                     <table className="w-full text-left">
                       <thead>
-                        <tr className="border-b border-slate-100 text-[10px] uppercase text-slate-400">
+                        <tr className="border-b border-border text-[10px] uppercase text-muted-foreground">
                           <th className="py-1 pr-2 font-medium">变量</th>
                           <th className="py-1 font-medium">值</th>
                         </tr>
                       </thead>
                       <tbody className="font-mono text-[11px]">
                         {Object.entries(vars).map(([k, v]) => (
-                          <tr key={k} className="border-b border-slate-50">
-                            <td className="py-1 pr-2 text-slate-600">{k}</td>
-                            <td className="py-1 text-[#3e5c82]">{String(v)}</td>
+                          <tr key={k} className="border-b border-border">
+                            <td className="py-1 pr-2 text-secondary-foreground">{k}</td>
+                            <td className="py-1 text-primary">{String(v)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1049,7 +1049,7 @@ function ExecutionDrawer({
               {tab === 'history' && (
                 <div>
                   {executions.length === 0 ? (
-                    <p className="py-6 text-center text-slate-400">还没有运行记录</p>
+                    <p className="py-6 text-center text-muted-foreground">还没有运行记录</p>
                   ) : (
                     <ul className="space-y-1">
                       {executions.map((e) => (
@@ -1057,21 +1057,21 @@ function ExecutionDrawer({
                           <button
                             type="button"
                             onClick={() => onSelectHistory(e)}
-                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-slate-50"
+                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-muted"
                           >
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
-                                e.status === 'success' ? 'bg-[#2e7d5b]' : 'bg-[#b3492f]'
+                                e.status === 'success' ? 'bg-success' : 'bg-destructive'
                               }`}
                             />
-                            <span className="text-slate-600">
+                            <span className="text-secondary-foreground">
                               {new Date(e.createdAt).toLocaleTimeString('zh-CN', {
                                 hour: '2-digit',
                                 minute: '2-digit',
                                 second: '2-digit',
                               })}
                             </span>
-                            <span className="text-slate-400">
+                            <span className="text-muted-foreground">
                               {e.status === 'success' ? '成功' : '出错'} · 输出{' '}
                               {(e.result?.outputs ?? []).length} 条
                             </span>

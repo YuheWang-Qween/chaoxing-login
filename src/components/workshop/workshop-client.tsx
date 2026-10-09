@@ -43,11 +43,11 @@ const PHASE_LABELS: Record<Phase, string> = { idea: '产品构想', analysis: '�
 const PHASE_ICONS: Record<Phase, typeof Lightbulb> = { idea: Lightbulb, analysis: ClipboardList, build: PencilRuler };
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
-  idea: { label: '构想中', className: 'border-white/10 bg-white/10 text-white/70' },
-  analysis: { label: '需求分析中', className: 'border-white/10 bg-white/10 text-white/70' },
-  build: { label: '搭建中', className: 'border-[#f0b769]/25 bg-[#f0b769]/10 text-[#f4c782]' },
-  submitted: { label: '已提交', className: 'border-white/10 bg-white/10 text-white/70' },
-  graded: { label: '已评价', className: 'border-[#7bc4aa]/25 bg-[#7bc4aa]/10 text-[#9cdbc4]' },
+  idea: { label: '构想中', className: 'border-border/10 bg-card/10 text-foreground/70' },
+  analysis: { label: '需求分析中', className: 'border-border/10 bg-card/10 text-foreground/70' },
+  build: { label: '搭建中', className: 'border-warning/25 bg-warning/10 text-warning' },
+  submitted: { label: '已提交', className: 'border-border/10 bg-card/10 text-foreground/70' },
+  graded: { label: '已评价', className: 'border-success/25 bg-success/10 text-success' },
 };
 
 const SELF_CHECK_OPTIONS = ['已达到', '基本达到', '未达到'];
@@ -88,26 +88,26 @@ export function WorkshopClient({
   const canVisit = (p: Phase) => isTeacherView || PHASE_ORDER.indexOf(p) <= reachedIndex;
 
   return (
-    <div className="flex h-[calc(100dvh-106px)] flex-col bg-[#eef1f5] lg:h-[calc(100dvh-68px)]">
-      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-[#0f2942] bg-[#16324f] px-4 text-white shadow-sm lg:px-5">
+    <div className="flex h-[calc(100dvh-106px)] flex-col bg-background lg:h-[calc(100dvh-68px)]">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 text-foreground shadow-sm lg:px-5">
         <Link
           href={isTeacherView ? '/teacher' : '/projects'}
-          className="flex items-center gap-1 text-xs text-white/55 transition-colors hover:text-white"
+          className="flex items-center gap-1 text-xs text-foreground/55 transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           返回
         </Link>
-        <div className="hidden h-6 w-px bg-white/15 sm:block" />
+        <div className="hidden h-6 w-px bg-card/15 sm:block" />
         <div className="min-w-0">
-          <div className="truncate text-sm font-semibold text-white">
+          <div className="truncate text-sm font-semibold text-foreground">
             {project.productName ?? task.title}
           </div>
-          <div className="truncate text-[10px] text-white/35">{task.title}</div>
+          <div className="truncate text-[10px] text-muted-foreground">{task.title}</div>
         </div>
         <span className={`hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] sm:inline-flex ${statusInfo.className}`}>
           {statusInfo.label}
         </span>
-        {isTeacherView && <span className="hidden shrink-0 text-[10px] text-white/35 md:inline">教师只读视图</span>}
+        {isTeacherView && <span className="hidden shrink-0 text-[10px] text-muted-foreground md:inline">教师只读视图</span>}
 
         <div className="ml-auto flex items-center gap-1 rounded-xl bg-black/10 p-1">
           {PHASE_ORDER.map((p) => {
@@ -119,15 +119,17 @@ export function WorkshopClient({
                 key={p}
                 type="button"
                 disabled={!enabled}
+                aria-label={PHASE_LABELS[p]}
+                aria-current={active ? 'step' : undefined}
                 onClick={() => setPhase(p)}
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-all ${
                   active
-                    ? 'bg-white font-medium text-[#16324f] shadow-sm'
+                    ? 'bg-primary/15 font-medium text-primary shadow-none'
                     : enabled
-                      ? 'text-white/60 hover:bg-white/10 hover:text-white'
-                      : 'cursor-not-allowed text-white/20'
+                      ? 'text-foreground/60 hover:bg-card/10 hover:text-foreground'
+                      : 'cursor-not-allowed text-foreground/20'
                 }`}
-                title={enabled ? undefined : '完成前面的阶段后解锁'}
+                title={enabled ? PHASE_LABELS[p] : '完成前面的阶段后解锁'}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{PHASE_LABELS[p]}</span>
@@ -138,7 +140,7 @@ export function WorkshopClient({
             <Button
               size="sm"
               variant="outline"
-              className="ml-2 h-7 border-white/20 bg-transparent text-xs text-white hover:bg-white/10 hover:text-white"
+              className="ml-2 h-7 border-border/20 bg-transparent text-xs text-foreground hover:bg-card/10 hover:text-foreground"
               onClick={() => setFeedbackOpen(true)}
             >
               评价作品
@@ -148,17 +150,17 @@ export function WorkshopClient({
       </div>
 
       {project.status === 'submitted' && (
-        <div className="shrink-0 bg-[#b07c2a]/8 px-4 py-2 text-center text-xs text-[#8a6220]">
+        <div className="shrink-0 bg-warning/8 px-4 py-2 text-center text-xs text-warning">
           作品已提交，等待老师评价。在此之前任务流为只读状态。
         </div>
       )}
       {project.status === 'graded' && project.teacherFeedback && (
-        <div className="shrink-0 border-b border-[#2e7d5b]/20 bg-[#2e7d5b]/5 px-4 py-2">
-          <div className="flex items-center gap-2 text-xs text-[#2e7d5b]">
+        <div className="shrink-0 border-b border-success/20 bg-success/5 px-4 py-2">
+          <div className="flex items-center gap-2 text-xs text-success">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span className="font-medium">老师评价：{project.grade}</span>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">{project.teacherFeedback}</p>
+          <p className="mt-1 text-xs leading-relaxed text-secondary-foreground">{project.teacherFeedback}</p>
         </div>
       )}
 
@@ -267,62 +269,62 @@ function IdeaPhase({
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-[#eef1f5]">
+    <div className="h-full overflow-y-auto bg-background">
       <div className="mx-auto grid max-w-6xl gap-5 p-4 md:p-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Phase 01 · Idea</p>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">你的产品构想</h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+            <p className="text-[11px] tracking-wide text-primary">第一步 · 独立构想</p>
+            <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">你的产品构想</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               先不急着动手，把你心中的产品讲清楚。想明白「为什么做、做什么、给谁用」，后面的搭建会顺利很多。
             </p>
             <div className="mt-4 space-y-4">
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
-                  为什么想做这个产品？<span className="ml-1 font-normal text-slate-400">（触动你的场景或理由）</span>
+                <span className="mb-1 block text-xs font-medium text-secondary-foreground">
+                  为什么想做这个产品？<span className="ml-1 font-normal text-muted-foreground">（触动你的场景或理由）</span>
                 </span>
                 <Textarea
                   value={motivation}
                   disabled={readOnly}
                   onChange={(e) => setMotivation(e.target.value)}
                   placeholder="例如：看到同学数学练习后不知道自己处于什么水平，反馈总是「加油」两个字，我想做一个能分情况给出学习反馈的小工具…"
-                  className="min-h-[80px] border-slate-200 text-sm focus-visible:ring-[#3e5c82]/25"
+                  className="min-h-[80px] border-border text-sm focus-visible:ring-primary/25"
                   maxLength={600}
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
-                  产品构想 <span className="text-[#b3492f]">*</span>
+                <span className="mb-1 block text-xs font-medium text-secondary-foreground">
+                  产品构想 <span className="text-destructive">*</span>
                 </span>
                 <Textarea
                   value={productIdea}
                   disabled={readOnly}
                   onChange={(e) => setProductIdea(e.target.value)}
                   placeholder="例如：一个「数学课堂学习反馈工具」：输入练习成绩和答题情况，工具判断学习状态，输出针对性的鼓励或建议…"
-                  className="min-h-[100px] border-slate-200 text-sm focus-visible:ring-[#3e5c82]/25"
+                  className="min-h-[100px] border-border text-sm focus-visible:ring-primary/25"
                   maxLength={800}
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
-                  预期用户是谁？<span className="ml-1 font-normal text-slate-400">（谁会使用它、在什么场景下）</span>
+                <span className="mb-1 block text-xs font-medium text-secondary-foreground">
+                  预期用户是谁？<span className="ml-1 font-normal text-muted-foreground">（谁会使用它、在什么场景下）</span>
                 </span>
                 <Textarea
                   value={expectedUsers}
                   disabled={readOnly}
                   onChange={(e) => setExpectedUsers(e.target.value)}
                   placeholder="例如：小学高年级学生，课堂上完成数学练习后立即使用…"
-                  className="min-h-[70px] border-slate-200 text-sm focus-visible:ring-[#3e5c82]/25"
+                  className="min-h-[70px] border-border text-sm focus-visible:ring-primary/25"
                   maxLength={400}
                 />
               </label>
             </div>
-            {error && <p className="mt-2 text-xs text-[#b3492f]">{error}</p>}
+            {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
             {!readOnly && (
               <Button
                 onClick={() => void submit()}
                 disabled={saving}
-                className="mt-4 bg-[#3e5c82] hover:bg-[#35496a]"
+                className="mt-4 bg-primary hover:bg-primary/85"
               >
                 {idea ? '更新构想，进入需求分析' : '提交构想，进入需求分析'}
               </Button>
@@ -332,14 +334,14 @@ function IdeaPhase({
 
         <div className="space-y-4 lg:col-span-2">
           <div className="surface-panel rounded-2xl p-5">
-            <h3 className="text-sm font-medium text-slate-800">任务背景</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">{task.background}</p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            <h3 className="text-sm font-medium text-foreground">任务背景</h3>
+            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.background}</p>
+            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
               <span className="font-medium">要解决的问题：</span>
               {task.problem}
             </p>
             {task.targetUsers && (
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
                 <span className="font-medium">面向的用户：</span>
                 {task.targetUsers}
               </p>
@@ -347,11 +349,11 @@ function IdeaPhase({
           </div>
           {task.recommendedFeatures.length > 0 && (
             <div className="surface-panel rounded-2xl p-5">
-              <h3 className="text-sm font-medium text-slate-800">老师推荐的功能方向</h3>
+              <h3 className="text-sm font-medium text-foreground">老师推荐的功能方向</h3>
               <ul className="mt-2 space-y-1.5">
                 {task.recommendedFeatures.map((f, i) => (
-                  <li key={i} className="flex items-start gap-1.5 text-xs text-slate-600">
-                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b07c2a]" />
+                  <li key={i} className="flex items-start gap-1.5 text-xs text-secondary-foreground">
+                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
                     {f}
                   </li>
                 ))}
@@ -359,8 +361,8 @@ function IdeaPhase({
             </div>
           )}
           <div className="surface-panel rounded-2xl p-5">
-            <h3 className="text-sm font-medium text-slate-800">完成标准</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">{task.completionCriteria}</p>
+            <h3 className="text-sm font-medium text-foreground">完成标准</h3>
+            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.completionCriteria}</p>
           </div>
         </div>
       </div>
@@ -463,14 +465,14 @@ function AnalysisPhase({
   }
 
   return (
-    <div className="flex h-full min-h-0 bg-[#eef1f5]">
+    <div className="flex h-full min-h-0 bg-background">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl space-y-4 p-4 md:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Phase 02 · Analysis</p>
-              <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">需求分析</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <p className="text-[11px] tracking-wide text-primary">第二步 · 需求分析</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">需求分析</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 先和 AI 导师讨论你的构想（右侧），再把讨论结果整理成一份清晰的需求清单。
               </p>
             </div>
@@ -480,7 +482,7 @@ function AnalysisPhase({
                 size="sm"
                 onClick={() => void generateDraft()}
                 disabled={drafting}
-                className="shrink-0 border-[#b07c2a]/40 text-xs text-[#8a6220] hover:bg-[#b07c2a]/5"
+                className="shrink-0 border-warning/40 text-xs text-warning hover:bg-warning/5"
               >
                 <Sparkles className="mr-1 h-3.5 w-3.5" />
                 {drafting ? 'AI 起草中…' : '让 AI 起草需求'}
@@ -490,23 +492,23 @@ function AnalysisPhase({
 
           <div className="surface-panel rounded-2xl p-6">
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-600">
-                产品名称 <span className="text-[#b3492f]">*</span>
+              <span className="mb-1 block text-xs font-medium text-secondary-foreground">
+                产品名称 <span className="text-destructive">*</span>
               </span>
               <Input
                 value={productName}
                 disabled={readOnly}
                 onChange={(e) => setProductName(e.target.value)}
                 placeholder="例如：数学学习即时反馈小助手"
-                className="border-slate-200 text-sm focus-visible:ring-[#3e5c82]/25"
+                className="border-border text-sm focus-visible:ring-primary/25"
                 maxLength={30}
               />
             </label>
 
             <div className="mt-4">
-              <span className="mb-1 block text-xs font-medium text-slate-600">
-                功能清单 <span className="text-[#b3492f]">*</span>
-                <span className="ml-1 font-normal text-slate-400">（这个产品能做哪几件事）</span>
+              <span className="mb-1 block text-xs font-medium text-secondary-foreground">
+                功能清单 <span className="text-destructive">*</span>
+                <span className="ml-1 font-normal text-muted-foreground">（这个产品能做哪几件事）</span>
               </span>
               <ListField
                 values={features}
@@ -518,9 +520,9 @@ function AnalysisPhase({
             </div>
 
             <div className="mt-4">
-              <span className="mb-1 block text-xs font-medium text-slate-600">
+              <span className="mb-1 block text-xs font-medium text-secondary-foreground">
                 需要输入的数据
-                <span className="ml-1 font-normal text-slate-400">（产品运行时需要使用者提供什么信息）</span>
+                <span className="ml-1 font-normal text-muted-foreground">（产品运行时需要使用者提供什么信息）</span>
               </span>
               <ListField
                 values={dataFields}
@@ -533,27 +535,27 @@ function AnalysisPhase({
 
             <div className="mt-4">
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">
-                  反馈规则 <span className="text-[#b3492f]">*</span>
-                  <span className="ml-1 font-normal text-slate-400">（什么情况给什么反馈）</span>
+                <span className="mb-1 block text-xs font-medium text-secondary-foreground">
+                  反馈规则 <span className="text-destructive">*</span>
+                  <span className="ml-1 font-normal text-muted-foreground">（什么情况给什么反馈）</span>
                 </span>
                 <Textarea
                   value={feedbackRules}
                   disabled={readOnly}
                   onChange={(e) => setFeedbackRules(e.target.value)}
                   placeholder="例如：成绩 90 分以上，反馈「太棒了，保持这个状态」；60-89 分，反馈「不错哦，再细心一点就更好了」；60 分以下，反馈「别灰心，看看错在哪里，下次一定进步」…"
-                  className="min-h-[90px] border-slate-200 text-sm focus-visible:ring-[#3e5c82]/25"
+                  className="min-h-[90px] border-border text-sm focus-visible:ring-primary/25"
                   maxLength={500}
                 />
               </label>
             </div>
 
             {suggestions.length > 0 && (
-              <div className="mt-4 rounded-lg border border-[#e9dfc8] bg-[#fdfaf3]/70 p-3">
-                <div className="text-[10px] font-medium uppercase tracking-wide text-[#b07c2a]">AI 实现建议</div>
+              <div className="mt-4 rounded-lg border border-warning/25 bg-warning-soft/70 p-3">
+                <div className="text-[10px] font-medium uppercase tracking-wide text-warning">AI 实现建议</div>
                 <ul className="mt-1.5 space-y-1">
                   {suggestions.map((s, i) => (
-                    <li key={i} className="text-[11px] leading-relaxed text-[#8a6220]">
+                    <li key={i} className="text-[11px] leading-relaxed text-warning">
                       · {s}
                     </li>
                   ))}
@@ -561,14 +563,14 @@ function AnalysisPhase({
               </div>
             )}
 
-            {error && <p className="mt-3 text-xs text-[#b3492f]">{error}</p>}
+            {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
 
             {!readOnly && (
               <div className="mt-4 flex items-center gap-2">
-                <Button variant="outline" onClick={() => void save(false)} disabled={saving} className="border-slate-300">
+                <Button variant="outline" onClick={() => void save(false)} disabled={saving} className="border-border">
                   保存草稿
                 </Button>
-                <Button onClick={() => void save(true)} disabled={saving} className="bg-[#3e5c82] hover:bg-[#35496a]">
+                <Button onClick={() => void save(true)} disabled={saving} className="bg-primary hover:bg-primary/85">
                   确认需求，开始搭建
                 </Button>
               </div>
@@ -576,15 +578,15 @@ function AnalysisPhase({
           </div>
 
           <div className="surface-panel rounded-2xl p-5">
-            <h3 className="text-sm font-medium text-slate-800">评价量规（老师将按这个标准评价你的作品）</h3>
+            <h3 className="text-sm font-medium text-foreground">评价量规（老师将按这个标准评价你的作品）</h3>
             <div className="mt-3 space-y-2">
               {task.rubric.map((r, i) => (
                 <div key={i} className="flex items-start gap-2 text-xs">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#3e5c82]/10 text-[9px] font-medium text-[#3e5c82]">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[9px] font-medium text-primary">
                     {i + 1}
                   </span>
-                  <span className="font-medium text-slate-700">{r.name}</span>
-                  <span className="text-slate-500">{r.description}</span>
+                  <span className="font-medium text-secondary-foreground">{r.name}</span>
+                  <span className="text-muted-foreground">{r.description}</span>
                 </div>
               ))}
             </div>
@@ -592,7 +594,7 @@ function AnalysisPhase({
         </div>
       </div>
 
-      <aside className="hidden w-96 shrink-0 border-l border-slate-200 bg-white shadow-[-10px_0_30px_rgba(17,35,53,0.025)] lg:block">
+      <aside className="hidden w-96 shrink-0 border-l border-border bg-card shadow-[-10px_0_30px_rgba(17,35,53,0.025)] lg:block">
         <AiMentorPanel
           projectId={project.id}
           phase="analysis"
@@ -631,14 +633,14 @@ function ListField({
               onChange(next);
             }}
             placeholder={placeholder}
-            className="h-8 flex-1 border-slate-200 text-sm focus-visible:ring-[#3e5c82]/25"
+            className="h-8 flex-1 border-border text-sm focus-visible:ring-primary/25"
             maxLength={60}
           />
           {!disabled && values.length > 1 && (
             <button
               type="button"
               onClick={() => onChange(values.filter((_, j) => j !== i))}
-              className="rounded p-1 text-slate-400 hover:text-[#b3492f]"
+              className="rounded p-1 text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -649,7 +651,7 @@ function ListField({
         <button
           type="button"
           onClick={() => onChange([...values, ''])}
-          className="flex items-center gap-1 text-[11px] text-[#3e5c82] hover:underline"
+          className="flex items-center gap-1 text-[11px] text-primary hover:underline"
         >
           <Plus className="h-3 w-3" />
           再加一条
@@ -710,12 +712,12 @@ function SubmitDialog({
         <div className="max-h-72 space-y-3 overflow-y-auto">
           {task.rubric.map((r) => (
             <label key={r.name} className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-700">{r.name}</span>
-              <p className="mb-1 text-[10px] leading-relaxed text-slate-400">{r.description}</p>
+              <span className="mb-1 block text-xs font-medium text-secondary-foreground">{r.name}</span>
+              <p className="mb-1 text-[10px] leading-relaxed text-muted-foreground">{r.description}</p>
               <select
                 value={checks[r.name] ?? ''}
                 onChange={(e) => setChecks((prev) => ({ ...prev, [r.name]: e.target.value }))}
-                className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3e5c82]/20"
+                className="h-8 w-full rounded-md border border-border bg-card px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option value="">请选择…</option>
                 {SELF_CHECK_OPTIONS.map((o) => (
@@ -727,12 +729,12 @@ function SubmitDialog({
             </label>
           ))}
         </div>
-        {error && <p className="text-xs text-[#b3492f]">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} className="border-slate-300">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="border-border">
             再改改
           </Button>
-          <Button onClick={() => void submit()} disabled={saving} className="bg-[#3e5c82] hover:bg-[#35496a]">
+          <Button onClick={() => void submit()} disabled={saving} className="bg-primary hover:bg-primary/85">
             {saving ? '提交中…' : '确认提交'}
           </Button>
         </DialogFooter>
@@ -790,11 +792,11 @@ function TeacherFeedbackDialog({
         </DialogHeader>
         <div className="space-y-3">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-700">评价等级</span>
+            <span className="mb-1 block text-xs font-medium text-secondary-foreground">评价等级</span>
             <select
               value={grade}
               onChange={(e) => setGrade(e.target.value)}
-              className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3e5c82]/20"
+              className="h-8 w-full rounded-md border border-border bg-card px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="">请选择…</option>
               {['优秀', '良好', '合格', '需改进'].map((g) => (
@@ -805,19 +807,19 @@ function TeacherFeedbackDialog({
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-700">评价内容</span>
+            <span className="mb-1 block text-xs font-medium text-secondary-foreground">评价内容</span>
             <Textarea
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               placeholder="从计算思维运用、产品创意、任务流结构、反馈质量等角度给出具体反馈…"
-              className="min-h-[120px] border-slate-200 text-sm"
+              className="min-h-[120px] border-border text-sm"
               maxLength={2000}
             />
           </label>
         </div>
-        {error && <p className="text-xs text-[#b3492f]">{error}</p>}
+        {error && <p className="text-xs text-destructive">{error}</p>}
         <DialogFooter>
-          <Button onClick={() => void submit()} disabled={saving} className="bg-[#3e5c82] hover:bg-[#35496a]">
+          <Button onClick={() => void submit()} disabled={saving} className="bg-primary hover:bg-primary/85">
             {saving ? '保存中…' : '提交评价'}
           </Button>
         </DialogFooter>
