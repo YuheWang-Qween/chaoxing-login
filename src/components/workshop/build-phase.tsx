@@ -44,7 +44,7 @@ import {
 } from '@/lib/workflow/node-types';
 import { validateGraph, type ValidationIssue } from '@/lib/workflow/validator';
 import type { ExecResult, WFGraph } from '@/lib/workflow/engine';
-import type { AiMessageInfo, ExecutionInfo, RequirementInfo, TaskInfo } from '@/lib/types';
+import type { ExecutionInfo, RequirementInfo, TaskInfo } from '@/lib/types';
 
 const nodeTypes = { wfNode: CanvasNode };
 const PALETTE_ORDER: NodeTypeDef['category'][] = ['basic', 'data', 'compute', 'select', 'loop', 'extend'];
@@ -54,7 +54,6 @@ export interface BuildPhaseProps {
   task: TaskInfo;
   requirement: RequirementInfo | null;
   initialGraph: WFGraph;
-  aiMessages: AiMessageInfo[];
   readOnly: boolean;
   initialExecutions: ExecutionInfo[];
   onSubmitClick: () => void;
@@ -96,7 +95,6 @@ function BuildPhaseInner({
   task,
   requirement,
   initialGraph,
-  aiMessages,
   readOnly,
   initialExecutions,
   onSubmitClick,
@@ -551,9 +549,7 @@ function BuildPhaseInner({
             <RequirementPanel requirement={requirement} />
           ) : (
             <AiMentorPanel
-              projectId={projectId}
               phase="build"
-              initialMessages={aiMessages.filter((m) => m.phase === 'build')}
               readOnly={readOnly}
               placeholder="搭建遇到困难？描述问题，导师会给你启发…"
             />
