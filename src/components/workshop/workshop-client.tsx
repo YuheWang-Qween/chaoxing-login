@@ -279,6 +279,40 @@ function IdeaPhase({
     <div className="h-full overflow-y-auto bg-background">
       <div className="mx-auto grid max-w-7xl gap-5 p-4 md:p-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-1">
+          <div className="surface-panel rounded-2xl p-5">
+            <h3 className="text-sm font-medium text-foreground">任务背景</h3>
+            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.background}</p>
+            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
+              <span className="font-medium">要解决的问题：</span>
+              {task.problem}
+            </p>
+            {task.targetUsers && (
+              <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
+                <span className="font-medium">面向的用户：</span>
+                {task.targetUsers}
+              </p>
+            )}
+          </div>
+          {task.recommendedFeatures.length > 0 && (
+            <div className="surface-panel rounded-2xl p-5">
+              <h3 className="text-sm font-medium text-foreground">老师推荐的功能方向</h3>
+              <ul className="mt-2 space-y-1.5">
+                {task.recommendedFeatures.map((f, i) => (
+                  <li key={i} className="flex items-start gap-1.5 text-xs text-secondary-foreground">
+                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="surface-panel rounded-2xl p-5">
+            <h3 className="text-sm font-medium text-foreground">完成标准</h3>
+            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.completionCriteria}</p>
+          </div>
+        </div>
+
+        <div className="space-y-4 lg:col-span-1">
           <div className="surface-panel rounded-2xl p-6">
             <p className="text-[11px] tracking-wide text-primary">第一步 · 独立构想</p>
             <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">你的产品构想</h2>
@@ -359,40 +393,6 @@ function IdeaPhase({
                 },
               }}
             />
-          </div>
-        </div>
-
-        <div className="space-y-4 lg:col-span-1">
-          <div className="surface-panel rounded-2xl p-5">
-            <h3 className="text-sm font-medium text-foreground">任务背景</h3>
-            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.background}</p>
-            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
-              <span className="font-medium">要解决的问题：</span>
-              {task.problem}
-            </p>
-            {task.targetUsers && (
-              <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">
-                <span className="font-medium">面向的用户：</span>
-                {task.targetUsers}
-              </p>
-            )}
-          </div>
-          {task.recommendedFeatures.length > 0 && (
-            <div className="surface-panel rounded-2xl p-5">
-              <h3 className="text-sm font-medium text-foreground">老师推荐的功能方向</h3>
-              <ul className="mt-2 space-y-1.5">
-                {task.recommendedFeatures.map((f, i) => (
-                  <li key={i} className="flex items-start gap-1.5 text-xs text-secondary-foreground">
-                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="surface-panel rounded-2xl p-5">
-            <h3 className="text-sm font-medium text-foreground">完成标准</h3>
-            <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.completionCriteria}</p>
           </div>
         </div>
       </div>
