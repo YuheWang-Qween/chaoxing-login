@@ -32,7 +32,7 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <StudentViewToggle mode="enter" />
-            <Button asChild variant="outline"><Link href="/teacher"><Plus className="h-4 w-4" />发布任务</Link></Button>
+            <Button asChild variant="outline"><Link href="/teacher/publish"><Plus className="h-4 w-4" />发布任务</Link></Button>
           </div>
         </header>
 

@@ -1,31 +1,27 @@
 import { getServerSession } from '@/lib/session';
 import { redirect } from 'next/navigation';
-import { listPublishedTasks, listAllProjects } from '@/lib/data';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { listAllProjects } from '@/lib/data';
 import { Card, CardContent } from '@/components/ui/card';
-import { TaskPublishForm } from '@/components/teacher/task-publish-form';
 import { StudentProjectReviewList } from '@/components/teacher/student-project-review-list';
 import { StudentViewToggle } from '@/components/student-view-toggle';
+import { TeacherNavTabs } from '@/components/teacher/teacher-nav-tabs';
 import { Eye } from 'lucide-react';
 
-export const metadata = { title: '教师中心' };
+export const metadata = { title: '学生项目' };
 
 export default async function TeacherPage() {
   const session = (await getServerSession())!;
   if (session.profile.role !== 'teacher') redirect('/home');
 
-  const [tasks, projects] = await Promise.all([
-    listPublishedTasks(),
-    listAllProjects(),
-  ]);
+  const projects = await listAllProjects();
 
   return (
     <div className="app-page max-w-6xl">
       <p className="page-kicker">教学管理</p>
-      <h1 className="page-title mt-2">教师中心</h1>
-      <p className="page-lede">
-        发布创作任务、查看创作进度并评价学生的教育产品作品。
-      </p>
+      <h1 className="page-title mt-2">学生项目</h1>
+      <p className="page-lede">查看学生的创作进度，评价学生的教育产品作品。</p>
+
+      <TeacherNavTabs active="projects" />
 
       <Card className="blueprint-grid mt-8 overflow-hidden border-border">
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -43,19 +39,9 @@ export default async function TeacherPage() {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="projects" className="mt-8">
-        <TabsList className="h-11 rounded-xl bg-muted/70 p-1">
-          <TabsTrigger value="projects">学生项目（{projects.length}）</TabsTrigger>
-          <TabsTrigger value="publish">发布任务</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="projects" className="mt-4">
-          <StudentProjectReviewList projects={projects} />
-        </TabsContent>
-        <TabsContent value="publish" className="mt-4">
-          <TaskPublishForm publishedCount={tasks.length} />
-        </TabsContent>
-      </Tabs>
+      <div className="mt-8">
+        <StudentProjectReviewList projects={projects} />
+      </div>
     </div>
   );
 }

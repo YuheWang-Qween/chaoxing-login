@@ -8,11 +8,12 @@ import UserAvatar from '@/components/user-avatar';
 import { StudentViewToggle } from '@/components/student-view-toggle';
 import {
   ChartNoAxesCombined,
+  ClipboardList,
   Compass,
   FolderKanban,
   LayoutDashboard,
   LogOut,
-  School,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/lib/types';
@@ -29,7 +30,8 @@ const STUDENT_NAV: NavItem[] = [
 const TEACHER_NAV: NavItem[] = [
   { href: '/home', label: '工作台', icon: LayoutDashboard },
   { href: '/square', label: '项目广场', icon: Compass },
-  { href: '/teacher', label: '教师中心', icon: School },
+  { href: '/teacher', label: '学生项目', icon: Users },
+  { href: '/teacher/publish', label: '发布任务', icon: ClipboardList },
 ];
 
 export function AppShell({
@@ -56,7 +58,13 @@ export function AppShell({
     router.refresh();
   };
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    if (!pathname.startsWith(href)) return false;
+    const longerMatch = nav.some(
+      (n) => n.href !== href && n.href.startsWith(`${href}/`) && pathname.startsWith(n.href),
+    );
+    return !longerMatch;
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
