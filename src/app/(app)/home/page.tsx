@@ -6,7 +6,7 @@ import { StudentViewToggle } from '@/components/student-view-toggle';
 import { getServerSession } from '@/lib/session';
 import { STUDENT_VIEW_COOKIE, isStudentViewCookie } from '@/lib/student-view';
 import { listAllProjects, listPublishedTasks, listStudentProjects } from '@/lib/data';
-import { ArrowRight, CheckCircle2, Compass, Plus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Compass } from 'lucide-react';
 
 export const metadata = { title: '工作台' };
 
@@ -30,10 +30,7 @@ export default async function HomePage() {
             <h1 className="page-title">教师工作台</h1>
             <p className="page-lede">查看学生的创作进度，处理等待评价的作品。</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <StudentViewToggle mode="enter" />
-            <Button asChild variant="outline"><Link href="/teacher/publish"><Plus className="h-4 w-4" />发布任务</Link></Button>
-          </div>
+          <StudentViewToggle mode="enter" />
         </header>
 
         <dl className="my-7 grid grid-cols-3 divide-x divide-border border-y border-border py-5" aria-label="教学概览">
@@ -50,10 +47,7 @@ export default async function HomePage() {
         </dl>
 
         <section aria-labelledby="pending-heading">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 id="pending-heading" className="section-heading">待评价作品</h2>
-            <Link href="/teacher" className="text-sm text-primary hover:underline">项目批阅</Link>
-          </div>
+          <h2 id="pending-heading" className="section-heading mb-4">待评价作品</h2>
           {pendingProjects.length === 0 ? (
             <div className="empty-state">
               <CheckCircle2 className="mx-auto h-7 w-7 text-success" />

@@ -4,7 +4,6 @@ import { listAllProjects } from '@/lib/data';
 import { Card, CardContent } from '@/components/ui/card';
 import { StudentProjectReviewList } from '@/components/teacher/student-project-review-list';
 import { StudentViewToggle } from '@/components/student-view-toggle';
-import { TeacherNavTabs } from '@/components/teacher/teacher-nav-tabs';
 import { Eye } from 'lucide-react';
 
 export const metadata = { title: '项目批阅' };
@@ -21,7 +20,6 @@ export default async function TeacherPage() {
       <h1 className="page-title mt-2">项目批阅</h1>
       <p className="page-lede">查看学生的创作进度，评价学生的教育产品作品。</p>
 
-      <TeacherNavTabs active="projects" />
 
       <Card className="blueprint-grid mt-8 overflow-hidden border-border">
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
