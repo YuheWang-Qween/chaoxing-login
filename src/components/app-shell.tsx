@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Compass,
   FolderKanban,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Users,
@@ -29,6 +30,7 @@ const STUDENT_NAV: NavItem[] = [
 
 const TEACHER_NAV: NavItem[] = [
   { href: '/home', label: '工作台', icon: LayoutDashboard },
+  { href: '/teacher/students', label: '学生管理', icon: GraduationCap },
   { href: '/teacher', label: '项目批阅', icon: Users },
   { href: '/teacher/publish', label: '发布任务', icon: ClipboardList },
 ];

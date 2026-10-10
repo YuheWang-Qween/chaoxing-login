@@ -9,6 +9,7 @@ import type {
   RequirementInfo,
   StudentArchiveEvent,
   StudentProjectInfo,
+  StudentRosterEntry,
   TaskInfo,
 } from '@/lib/types';
 
@@ -278,4 +279,21 @@ export async function logLearningEvent(
     payload,
   });
   if (error) console.error('logLearningEvent failed:', error.message);
+}
+
+export async function listStudentRoster(): Promise<StudentRosterEntry[]> {
+  const { data } = await db()
+    .from('profiles')
+    .select('id, display_name, student_number, created_at')
+    .eq('role', 'student')
+    .order('display_name', { ascending: true });
+  return (data ?? []).map((row) => {
+    const r = row as Record<string, unknown>;
+    return {
+      id: String(r.id),
+      displayName: r.display_name ? String(r.display_name) : '未命名学生',
+      studentNumber: r.student_number ? String(r.student_number) : undefined,
+      joinedAt: String(r.created_at),
+    };
+  });
 }

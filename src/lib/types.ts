@@ -96,3 +96,10 @@ export interface StudentArchiveEvent {
   createdAt: string;
   projectName?: string;
 }
+
+export interface StudentRosterEntry {
+  id: string;
+  displayName: string;
+  studentNumber?: string;
+  joinedAt: string;
+}
