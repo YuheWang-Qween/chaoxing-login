@@ -7,7 +7,7 @@ import { StudentViewToggle } from '@/components/student-view-toggle';
 import { TeacherNavTabs } from '@/components/teacher/teacher-nav-tabs';
 import { Eye } from 'lucide-react';
 
-export const metadata = { title: '学生项目' };
+export const metadata = { title: '项目批阅' };
 
 export default async function TeacherPage() {
   const session = (await getServerSession())!;
@@ -18,7 +18,7 @@ export default async function TeacherPage() {
   return (
     <div className="app-page max-w-6xl">
       <p className="page-kicker">教学管理</p>
-      <h1 className="page-title mt-2">学生项目</h1>
+      <h1 className="page-title mt-2">项目批阅</h1>
       <p className="page-lede">查看学生的创作进度，评价学生的教育产品作品。</p>
 
       <TeacherNavTabs active="projects" />
@@ -31,7 +31,7 @@ export default async function TeacherPage() {
               <p className="text-sm font-semibold text-foreground">以学生视角走查任务</p>
               <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
                 以学生身份完整体验任务领取、AI
-                构想分析、任务流搭建、执行预览与提交全流程，便于课前走查学生侧体验；体验项目会保留在你的账号下，并在学生项目列表中标注「教师体验」。
+                构想分析、任务流搭建、执行预览与提交全流程，便于课前走查学生侧体验；体验项目会保留在你的账号下，并在项目批阅列表中标注「教师体验」。
               </p>
             </div>
           </div>

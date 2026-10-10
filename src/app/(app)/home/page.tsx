@@ -52,7 +52,7 @@ export default async function HomePage() {
         <section aria-labelledby="pending-heading">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 id="pending-heading" className="section-heading">待评价作品</h2>
-            <Link href="/teacher" className="text-sm text-primary hover:underline">全部学生项目</Link>
+            <Link href="/teacher" className="text-sm text-primary hover:underline">项目批阅</Link>
           </div>
           {pendingProjects.length === 0 ? (
             <div className="empty-state">

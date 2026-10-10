@@ -30,7 +30,7 @@ const STUDENT_NAV: NavItem[] = [
 const TEACHER_NAV: NavItem[] = [
   { href: '/home', label: '工作台', icon: LayoutDashboard },
   { href: '/square', label: '项目广场', icon: Compass },
-  { href: '/teacher', label: '学生项目', icon: Users },
+  { href: '/teacher', label: '项目批阅', icon: Users },
   { href: '/teacher/publish', label: '发布任务', icon: ClipboardList },
 ];
 

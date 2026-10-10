@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const ITEMS = [
-  { key: 'projects', href: '/teacher', label: '学生项目' },
+  { key: 'projects', href: '/teacher', label: '项目批阅' },
   { key: 'publish', href: '/teacher/publish', label: '发布任务' },
 ] as const;
 
