@@ -75,6 +75,20 @@ export default async function ProfilePage() {
         </div>
       </section>
 
+      {projects.length > 0 ? (
+        <section className="mt-9">
+          <div className="flex items-center justify-between"><h2 className="section-heading">作品档案</h2><Link href="/projects" className="inline-flex items-center gap-1 text-xs font-medium text-primary">全部项目 <ArrowRight className="h-3 w-3" /></Link></div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.slice(0, 6).map((project) => (
+              <Link key={project.id} href={`/workshop/${project.id}`} className="surface-panel surface-interactive rounded-2xl p-4">
+                <h3 className="truncate text-sm font-semibold text-foreground">{project.productName || '未命名产品'}</h3>
+                <p className="mt-2 text-xs text-muted-foreground">{project.status === 'graded' && project.grade ? `评价：${project.grade}` : project.taskTitle}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {!isTeacher ? (
         <section className="mt-9">
           <div className="flex items-end justify-between">
@@ -103,20 +117,6 @@ export default async function ProfilePage() {
               </ol>
             </div>
           )}
-        </section>
-      ) : null}
-
-      {projects.length > 0 ? (
-        <section className="mt-9">
-          <div className="flex items-center justify-between"><h2 className="section-heading">作品档案</h2><Link href="/projects" className="inline-flex items-center gap-1 text-xs font-medium text-primary">全部项目 <ArrowRight className="h-3 w-3" /></Link></div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.slice(0, 6).map((project) => (
-              <Link key={project.id} href={`/workshop/${project.id}`} className="surface-panel surface-interactive rounded-2xl p-4">
-                <h3 className="truncate text-sm font-semibold text-foreground">{project.productName || '未命名产品'}</h3>
-                <p className="mt-2 text-xs text-muted-foreground">{project.status === 'graded' && project.grade ? `评价：${project.grade}` : project.taskTitle}</p>
-              </Link>
-            ))}
-          </div>
         </section>
       ) : null}
     </div>
