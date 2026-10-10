@@ -277,8 +277,8 @@ function IdeaPhase({
 
   return (
     <div className="h-full overflow-y-auto bg-background">
-      <div className="mx-auto grid max-w-6xl gap-5 p-4 md:p-6 lg:grid-cols-5">
-        <div className="space-y-4 lg:col-span-3">
+      <div className="mx-auto grid max-w-7xl gap-5 p-4 md:p-6 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-1">
           <div className="surface-panel rounded-2xl p-6">
             <p className="text-[11px] tracking-wide text-primary">第一步 · 独立构想</p>
             <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">你的产品构想</h2>
@@ -339,8 +339,8 @@ function IdeaPhase({
           </div>
         </div>
 
-        <div className="space-y-4 lg:col-span-2">
-          <div className="flex h-[420px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="lg:col-span-1">
+          <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <AiMentorPanel
               phase="idea"
               readOnly={readOnly}
@@ -360,6 +360,9 @@ function IdeaPhase({
               }}
             />
           </div>
+        </div>
+
+        <div className="space-y-4 lg:col-span-1">
           <div className="surface-panel rounded-2xl p-5">
             <h3 className="text-sm font-medium text-foreground">任务背景</h3>
             <p className="mt-2 text-xs leading-relaxed text-secondary-foreground">{task.background}</p>
