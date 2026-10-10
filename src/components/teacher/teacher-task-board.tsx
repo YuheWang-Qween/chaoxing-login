@@ -64,7 +64,7 @@ export function TeacherTaskBoard({ tasks, projects }: { tasks: TaskInfo[]; proje
                     {joined} 名学生领取 · {submitted} 份已提交
                   </span>
                   <Link
-                    href="#review"
+                    href="/teacher?view=works"
                     className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary transition-transform hover:translate-x-1"
                   >
                     查看作品 <ArrowRight className="h-3.5 w-3.5" />
