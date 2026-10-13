@@ -88,8 +88,6 @@
 - `src/app/api/`：API 路由
 - `src/lib/supabase-client.ts`：Supabase 客户端封装
 - 角色语义：profiles.role 随登录入口每次刷新——学生端登录一律 student，教师端口令（TEACHER_PASSCODE，默认 123）登录一律 teacher，不保留旧角色
-- 学生端登录两种方式（login-form.tsx 内切换）：超星 OAuth（主入口）与学号密码登录（`POST /api/auth/student-login`，服务端 signInWithPassword 后用 createSupabaseRouteClient 种 session cookie；email 约定 `{学号}@cx-student.local`）
-- 教师添加学生：学生管理页"添加学生"面板（`add-student-panel.tsx`）→ `POST /api/teacher/students`（教师 only，批量 entries；admin.createUser + profiles insert；初始密码统一 `Cx@2026test`；学号重复/账号已存在则 skip；profiles 写入失败会 deleteUser 回滚避免残留半成品）
 - `src/lib/supabase-ssr.ts`：Supabase SSR 会话管理
 
 ## 学生流程与知识体系解耦（重要）

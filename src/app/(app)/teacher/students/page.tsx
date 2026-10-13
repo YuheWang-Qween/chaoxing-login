@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { listAllProjects, listStudentRoster } from '@/lib/data';
 import { Card, CardContent } from '@/components/ui/card';
-import { AddStudentPanel } from '@/components/teacher/add-student-panel';
 import type { StudentProjectInfo } from '@/lib/types';
 import { ArrowRight } from 'lucide-react';
 
@@ -48,8 +47,6 @@ export default async function TeacherStudentsPage() {
           </Card>
         ))}
       </div>
-
-      <AddStudentPanel />
 
       {roster.length === 0 ? (
         <p className="mt-10 text-sm text-muted-foreground">还没有学生账号加入班级。</p>
