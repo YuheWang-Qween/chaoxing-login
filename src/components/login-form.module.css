@@ -85,6 +85,8 @@
 .loginForm { width: fit-content; max-width: 100%; margin: auto; }
 .dock {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 28px;
   padding: 18px 22px;
@@ -128,6 +130,16 @@
 }
 .submit svg { width: 20px; height: 20px; }
 .submit:hover { background: #c1f0e8; color: #0d2224; box-shadow: 0 4px 20px #7fcac51f; }
+.secondary {
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 999px;
+  color: #9fc4c0;
+  font-size: 14px;
+  transition: color 160ms, background-color 160ms;
+}
+.secondary:hover { background: #b3e3de0d; color: #e1efed; }
+.secondary:focus-visible { outline: 2px solid #b9eee5; outline-offset: 4px; }
 .mode:focus-visible, .submit:focus-visible { outline: 2px solid #b9eee5; outline-offset: 4px; box-shadow: none; }
 .field { width: 180px; }
 .input { height: 50px; padding-inline: 16px; border: 1px solid #91aaa955; border-radius: 12px; background: #0e1516; color: #eef5f2; font-size: 16px; box-shadow: none; }

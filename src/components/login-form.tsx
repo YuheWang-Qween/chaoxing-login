@@ -11,12 +11,39 @@ import styles from './login-form.module.css';
 export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
   const [mode, setMode] = useState<'student' | 'teacher'>(passcodeError ? 'teacher' : 'student');
   const [passcode, setPasscode] = useState('');
+  const [studentNumber, setStudentNumber] = useState('');
+  const [studentPassword, setStudentPassword] = useState('');
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState(passcodeError ? '教师口令不正确，请重新输入' : '');
 
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setError('');
     if (mode === 'student') {
-      window.location.href = '/api/auth/chaoxing?next=/home';
+      if (!studentNumber.trim() || !studentPassword) {
+        setError('请输入学号和密码');
+        return;
+      }
+      setPending(true);
+      try {
+        const response = await fetch('/api/auth/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ studentNumber: studentNumber.trim(), password: studentPassword }),
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+          setError(
+            payload && typeof payload.error === 'string' ? payload.error : '登录失败，请稍后重试',
+          );
+          return;
+        }
+        window.location.href = payload && typeof payload.next === 'string' ? payload.next : '/home';
+      } catch {
+        setError('网络异常，请稍后重试');
+      } finally {
+        setPending(false);
+      }
       return;
     }
     if (!passcode.trim()) {
@@ -24,6 +51,10 @@ export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
       return;
     }
     window.location.href = `/api/auth/chaoxing?role=teacher&pass=${encodeURIComponent(passcode.trim())}&next=/home`;
+  };
+
+  const startChaoxingLogin = () => {
+    window.location.href = '/api/auth/chaoxing?next=/home';
   };
 
   return (
@@ -68,21 +99,46 @@ export function LoginForm({ passcodeError }: { passcodeError: boolean }) {
                 <UsersRound aria-hidden="true" />教师端
               </Button>
             </div>
+            {mode === 'student' && (
+              <>
+                <div className={styles.field}>
+                  <Label htmlFor="student-number" className={styles.srOnly}>学号</Label>
+                  <Input id="student-number" inputMode="text" value={studentNumber}
+                    onChange={(event) => { setStudentNumber(event.target.value); setError(''); }}
+                    placeholder="请输入学号" autoComplete="username"
+                    aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined}
+                    className={styles.input} />
+                </div>
+                <div className={styles.field}>
+                  <Label htmlFor="student-password" className={styles.srOnly}>密码</Label>
+                  <Input id="student-password" type="password" value={studentPassword}
+                    onChange={(event) => { setStudentPassword(event.target.value); setError(''); }}
+                    placeholder="请输入密码" autoComplete="current-password"
+                    aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined}
+                    className={styles.input} />
+                </div>
+              </>
+            )}
             {mode === 'teacher' && (
               <div className={styles.field}>
                 <Label htmlFor="passcode" className={styles.srOnly}>教师口令</Label>
                 <Input id="passcode" type="password" value={passcode}
                   onChange={(event) => { setPasscode(event.target.value); setError(''); }}
                   placeholder="请输入教师口令" autoComplete="off"
-                  aria-invalid={Boolean(error)} aria-describedby={error ? 'passcode-error' : undefined}
+                  aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined}
                   className={styles.input} />
               </div>
             )}
-            <Button className={styles.submit} type="submit">
-              {mode === 'student' ? '使用超星账号登录' : '验证并登录'}<ArrowRight aria-hidden="true" />
+            <Button className={styles.submit} type="submit" disabled={pending}>
+              {mode === 'student' ? (pending ? '登录中…' : '学号登录') : '验证并登录'}<ArrowRight aria-hidden="true" />
             </Button>
+            {mode === 'student' && (
+              <Button type="button" variant="ghost" className={styles.secondary} onClick={startChaoxingLogin}>
+                使用超星账号登录
+              </Button>
+            )}
           </div>
-          {error && <p id="passcode-error" role="alert" className={styles.error}><ShieldAlert aria-hidden="true" />{error}</p>}
+          {error && <p id="login-error" role="alert" className={styles.error}><ShieldAlert aria-hidden="true" />{error}</p>}
         </form>
       </section>
     </div>

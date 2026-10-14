@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { listAllProjects, listStudentRoster } from '@/lib/data';
 import { Card, CardContent } from '@/components/ui/card';
 import type { StudentProjectInfo } from '@/lib/types';
+import { AddStudentsForm } from '@/components/teacher/add-students-form';
 import { ArrowRight } from 'lucide-react';
 
 export const metadata = { title: '学生管理' };
@@ -48,11 +49,13 @@ export default async function TeacherStudentsPage() {
         ))}
       </div>
 
-      {roster.length === 0 ? (
-        <p className="mt-10 text-sm text-muted-foreground">还没有学生账号加入班级。</p>
-      ) : (
-        <div className="mt-8 space-y-3">
-          {roster.map((student) => {
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {roster.length === 0 ? (
+            <p className="text-sm text-muted-foreground">还没有学生账号加入班级，可在右侧添加学生。</p>
+          ) : (
+            <div className="space-y-3">
+              {roster.map((student) => {
             const list = byStudent.get(student.id) ?? [];
             const active = list.filter(
               (p) => p.status === 'idea' || p.status === 'analysis' || p.status === 'build',
@@ -87,8 +90,13 @@ export default async function TeacherStudentsPage() {
               </Link>
             );
           })}
+            </div>
+          )}
         </div>
-      )}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <AddStudentsForm />
+        </div>
+      </div>
     </div>
   );
 }

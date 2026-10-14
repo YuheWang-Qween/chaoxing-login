@@ -71,6 +71,8 @@
   - `COZE_SUPABASE_ANON_KEY`：Supabase 匿名 Key
   - `COZE_SUPABASE_SERVICE_ROLE_KEY`（可选）：服务端 Role Key
 - **超星 OAuth**：需要配置 `CHAOXING_APPID`、`CHAOXING_SECRET`、`CHAOXING_FIDS`、`CHAOXING_REDIRECT_URI`（见 `.env.example`）
+- **学号密码登录（学生端主入口）**：`POST /api/auth/password` 接受 `{studentNumber, password}`，服务端把学号映射成 `studentEmail()`（`{学号小写}@cx-test.local`）后 `signInWithPassword`，经 `createSupabaseRouteClient().applyToResponse` 写会话 Cookie，档案 role 固定 student；登录页学生端默认学号+密码表单，超星 OAuth 为次级按钮
+- **教师添加学生**：`POST /api/teacher/students`（教师守卫 + service role）——`parseStudentRoster()`（src/lib/student-accounts.ts）解析每行「姓名 学号」，行内逗号/顿号/分号可分隔多条；`listUsers` 建 email→id 索引幂等去重，新号 `admin.createUser`（初始密码 `STUDENT_INITIAL_PASSWORD` 缺省 `Cx@2026test`，email_confirm）+ profiles upsert；UI 是 `/teacher/students` 右栏 `AddStudentsForm`（client，router.refresh 刷新名单）。线上（product 库）添加学生必须走部署站点的该功能，auth.users 无法用 SQL 直接操作
 
 ## 预览与运行
 
@@ -121,4 +123,5 @@ dev 预览与线上部署连**不同的 Supabase 库**，用户（如王雨荷�
 
 - `src/lib/seed-content.ts`：教材、章节、知识点（库内锚点数据，UI 已不读取）、示例任务与 `EXTRA_TASKS`（追加任务入口）
 - `scripts/seed.ts`：按标题幂等写入 develop 库
+- `scripts/seed-test-students.ts`：8 个测试学生账号（李思远等，学号 20253101-108，`{学号}@cx-test.local`，密码 Cx@2026test，admin API 幂等）；develop 库另有验证造的林晚晴 20253201 / 沈知行 20253202
 - 教材署名（书名/作者/出版社）不出现在任何 UI 与 AI 提示词中，textbooks 表数据仅作内部关联锚点
