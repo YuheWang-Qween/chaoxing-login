@@ -16,6 +16,7 @@ const EVENT_LABELS: Record<string, string> = {
   workflow_save: '保存任务流',
   submit: '提交作品',
   teacher_feedback: '收到教师评价',
+  revision_start: '开始优化迭代',
   ai_request: '与 AI 导师交流',
 };
 

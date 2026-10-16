@@ -89,12 +89,23 @@ function WorkshopContent({
   const [phase, setPhase] = useState<Phase>(serverPhase);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [revising, setRevising] = useState(false);
 
   const readOnly = isTeacherView || project.status === 'submitted' || project.status === 'graded';
   const statusInfo = STATUS_LABELS[project.status] ?? STATUS_LABELS.idea;
   const reachedIndex = PHASE_ORDER.indexOf(serverPhase);
 
   const canVisit = (p: Phase) => isTeacherView || PHASE_ORDER.indexOf(p) <= reachedIndex;
+
+  const startRevision = async () => {
+    setRevising(true);
+    try {
+      const response = await fetch(`/api/projects/${project.id}/revise`, { method: 'POST' });
+      if (response.ok) router.refresh();
+    } finally {
+      setRevising(false);
+    }
+  };
 
   return (
     <div className="flex h-[calc(100dvh-106px)] flex-col bg-background lg:h-[calc(100dvh-68px)]">
@@ -165,11 +176,37 @@ function WorkshopContent({
       )}
       {project.status === 'graded' && project.teacherFeedback && (
         <div className="shrink-0 border-b border-success/20 bg-success/5 px-4 py-2">
-          <div className="flex items-center gap-2 text-xs text-success">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-success">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span className="font-medium">老师评价：{project.grade}</span>
+            {!isTeacherView && (
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={revising}
+                  onClick={() => void startRevision()}
+                  className="h-6 border-success/30 px-2 text-[11px] text-success hover:bg-success/10"
+                >
+                  {revising ? '正在开启…' : '继续优化'}
+                </Button>
+                <a
+                  href={`/workshop/${project.id}/preview`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] text-muted-foreground underline-offset-2 hover:underline"
+                >
+                  体验产品
+                </a>
+              </>
+            )}
           </div>
           <p className="mt-1 text-xs leading-relaxed text-secondary-foreground">{project.teacherFeedback}</p>
+          {!isTeacherView && (
+            <p className="mt-1 text-[10px] text-muted-foreground">
+              继续优化会解锁编辑，改完可再次提交；上一轮评价会保留在学习轨迹中。
+            </p>
+          )}
         </div>
       )}
 
