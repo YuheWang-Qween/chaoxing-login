@@ -86,12 +86,20 @@ export function StudentProjectReviewList({ projects }: { projects: StudentProjec
                 </p>
               )}
             </div>
-            <Link
-              href={`/workshop/${p.id}`}
-              className="shrink-0 text-xs text-primary hover:underline"
-            >
-              查看工坊 →
-            </Link>
+            <div className="flex shrink-0 items-center gap-3 text-xs">
+              <Link
+                href={`/workshop/${p.id}/preview`}
+                className="text-primary hover:underline"
+              >
+                体验产品 →
+              </Link>
+              <Link
+                href={`/workshop/${p.id}`}
+                className="text-muted-foreground hover:underline"
+              >
+                查看工坊 →
+              </Link>
+            </div>
           </div>
 
           {['submitted'].includes(p.status) && (

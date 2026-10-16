@@ -24,6 +24,7 @@ import {
   ChevronDown,
   ChevronUp,
   History,
+  MonitorSmartphone,
   Play,
   Plus,
   Save,
@@ -420,6 +421,12 @@ function BuildPhaseInner({
             >
               <Save className="mr-1 h-3.5 w-3.5" />
               保存版本
+            </Button>
+            <Button size="sm" variant="outline" asChild className="h-8 border-primary/25 text-xs text-primary">
+              <a href={`/workshop/${projectId}/preview`} target="_blank" rel="noreferrer">
+                <MonitorSmartphone className="mr-1 h-3.5 w-3.5" />
+                产品页
+              </a>
             </Button>
             <div className="ml-2 flex items-center gap-1.5 text-[11px]">
               {saveState === 'saving' && <span className="text-muted-foreground">自动保存中…</span>}

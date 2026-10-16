@@ -89,6 +89,7 @@
 - `src/lib/supabase-client.ts`：Supabase 客户端封装
 - 角色语义：profiles.role 随登录入口每次刷新——学生端登录一律 student，教师端口令（TEACHER_PASSCODE，默认 123）登录一律 teacher，不保留旧角色
 - `src/lib/supabase-ssr.ts`：Supabase SSR 会话管理
+- **产品页 `/workshop/[id]/preview`**：把学生任务流渲染成产品界面——`ProductRunner`（src/components/workshop/product-runner.tsx）从 graph 的 input 节点自动生成表单（label/varType/defaultValue），运行走 `POST /api/projects/[id]/execute`，输出节点 {变量} 插值文本渲染为结果卡；学生 owner 运行落 workflow_executions + learning event，教师试跑不落库；入口：工坊工具栏「产品页」、教师批阅列表「体验产品」
 
 ## 学生流程与知识体系解耦（重要）
 
