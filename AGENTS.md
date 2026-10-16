@@ -70,7 +70,7 @@
   - `COZE_SUPABASE_URL`：Supabase 项目 URL
   - `COZE_SUPABASE_ANON_KEY`：Supabase 匿名 Key
   - `COZE_SUPABASE_SERVICE_ROLE_KEY`（可选）：服务端 Role Key
-- **超星 OAuth**：需要配置 `CHAOXING_APPID`、`CHAOXING_SECRET`、`CHAOXING_FIDS`、`CHAOXING_REDIRECT_URI`（见 `.env.example`）。**回调地址按访问环境分离（2026-10-16 结论）**：超星校验发起的 redirect_uri 与后台登记一致（errorCode 10003=域名未登记），且 FaaS 容器内动态 origin 不可靠（转发后是 0.0.0.0:5000），必须显式——**预览**由 `scripts/dev.sh` 从 `.env` 注入预览域名 `3593e6a4-...dev.coze.site`（超星后台已登记，登录开箱可用）；**线上**由 `next.config.ts` 字面量兜底为 `8jjr4ydnfd.coze.site`（构建容器无该环境变量），**需在超星后台登记 `https://8jjr4ydnfd.coze.site/api/auth/callback/chaoxing` 后线上超星登录才通**；教师口令登录不依赖超星
+- **超星 OAuth**：需要配置 `CHAOXING_APPID`、`CHAOXING_SECRET`、`CHAOXING_FIDS`、`CHAOXING_REDIRECT_URI`（见 `.env.example`）。**回调地址按访问环境分离（2026-10-16 终版）**：超星校验发起的 redirect_uri 与后台登记一致（errorCode 10003=域名未登记），且 FaaS 容器内动态 origin 不可靠（转发后是 0.0.0.0:5000），必须显式——**生产（g4g5szpyn9）**由平台线上环境变量注入（超星后台已登记，一直可用）；**预览**由 `scripts/dev.sh` 从 `.env` 注入预览域名 `3593e6a4-...dev.coze.site`（超星后台已登记，登录开箱可用）；教师口令登录不依赖超星
 
 ## 预览与运行
 
@@ -80,12 +80,16 @@
 - **自定义 Server**：`src/server.ts` 是自定义 HTTP 入口，使用 `http.createServer` + Next.js request handler
 - 预览需配置 Supabase 环境变量，否则页面返回 500
 
-## 线上部署（重要）
+## 线上部署（重要，2026-10-16 修正）
 
-- **入口**：`coze-dev deploy --yes --wait --message "..."`（首次需 `coze-dev deploy auth login` OAuth 设备码授权）；应用 app_id `7697132861370990601` 已写入 `.coze`（project_id 同文件），重复部署自动复用；**线上域名 `https://8jjr4ydnfd.coze.site`**（系统分配），旧 `yn9.coze.site` 已 404 失效
-- **线上变量机制（2026-10-16 排障结论，勿推翻）**：部署打包**排除 `.env`**；线上环境变量仅 19 个 `system_secret` 平台变量（**无 Supabase/CHAOXING 业务变量**，CLI 无配置入口）；流水线 `build` 在 `secret`/`env_file` 阶段**之前**执行，构建容器也拿不到平台变量。因此 **`next.config.ts` 的 `env` 字段字面量内联是线上变量的唯一来源**——改 Supabase/超星配置要同时改 next.config.ts 并重新部署
+**存在两个部署入口，必须区分清楚，生产部署只走平台界面：**
+
+- **生产 = `https://g4g5szpyn9.coze.site`**：用户在**平台界面**部署的应用（用户项目 project_id `7682270835771719680`），连 **product 库**，平台线上环境变量齐全（Supabase 三件套指向 product + CHAOXING_* 含回调地址），学生真实数据（黄开来、王雨荷等）都在这里。此前的"旧 yn9.coze.site 已 404"记录有误——生产域名一直是 g4g5szpyn9。
+- **CLI 部署产物 = `https://8jjr4ydnfd.coze.site`（弃用）**：`coze-dev deploy` 创建的是**独立新应用**（project_id `7697088390600327203`，写入 `.coze`，app_id `7697132861370990601`），**不继承**用户项目的平台变量（线上仅 19 个 system_secret 变量，无 Supabase/CHAOXING），且打包排除 `.env`。曾用 next.config env 字面量内联救活它，但内联会屏蔽平台部署的运行时变量注入（见下），已于 c09ee44 撤销——**撤销后该站全站 500，属预期，勿再作为入口使用**。若未来要 CLI 部署生产，需先解决它绑定用户项目与平台变量注入的问题（`--project-id` 传用户 project_id 未验证）。
+- **⚠️ 教训：勿在 next.config/构建期内联数据库连接值字面量**。平台界面部署打包含仓库里的 `.env`（develop 连接值），构建期被 `@next/env` 读入并替换进 bundle 后，运行时平台注入的 product 变量被屏蔽 → 生产被静默切到 develop 库 → 学生数据"消失"（实际都在 product 库，只是视图切换）。数据库与超星凭证一律**运行时读取**（真实环境变量优先，`.env` 仅本地/预览兜底，dotenv 不覆盖已存在的环境变量）。
+- **线上变量机制**：平台界面部署的流水线在运行时（secret/env_file 阶段）注入线上环境变量，旧代码时代生产一直靠它工作；CLI 部署的 `build` 在 secret/env_file 之前执行，构建容器拿不到平台变量（这正是 CLI 应用曾 500 的根因）。
 - **缺变量症状**：middleware（`src/proxy.ts` → `getSupabaseCredentials()` throw）同步崩 → 全站（含静态探针）500，空 body text/plain、FaaS 执行 16ms；server 启动日志正常（"Server listening ... as PROD"），极具迷惑性
-- **探障路径**：`search_runtime_log` 对 CLI 部署应用返回 null；改用部署详情 API 拿日志——`POST https://code.coze.cn/api/coding/deployment/v2/deploy_history/get`（Bearer token 在 `/root/.coze/cli/config.json`，body `{"deploy_history_id": <int>, "app_id": <int>}`）→ 响应 `data.deploy_log_url`（TOS 对象存储，含 build/vefaas 全阶段日志）；`/api/health` 探针已从 proxy matcher 排除，可独立探活并返回变量存在性布尔
+- **探障路径**：`search_runtime_log` 对 CLI 部署应用返回 null；改用部署详情 API 拿日志——`POST https://code.coze.cn/api/coding/deployment/v2/deploy_history/get`（Bearer token 在 `/root/.coze/cli/config.json`，body `{"deploy_history_id": <int>, "app_id": <int>}`，必须 int）→ 响应 `data.deploy_log_url`（TOS 对象存储，含 build/vefaas 全阶段日志）；`/api/health` 探针已从 proxy matcher 排除，可独立探活并返回变量存在性布尔
 - **加固**：`scripts/start.sh` 强制 `COZE_PROJECT_ENV=PROD`（防容器注入 DEV 误启 dev 模式）；`src/server.ts` 的 `app.prepare()` 有 catch 诊断退出
 
 ## 关键入口
@@ -108,11 +112,10 @@
 
 ## 双数据库结构（重要）
 
-dev 预览与线上部署连**不同的 Supabase 库**，用户（如王雨荷）的账号与项目数据都在线上库：
+平台界面部署（生产 g4g5szpyn9）与 dev 预览连**不同的 Supabase 库**：
 
-- **develop 库**（dev 预览用）：沙箱进程注入的 `COZE_SUPABASE_URL` 指向的库；种子脚本 `scripts/seed.ts` 直接写这里。
-- **product 库**（线上部署用）：只能通过 `exec_sql(env=product)` 操作（仅 SELECT/INSERT 等受限语句）。
-- **⚠️ 当前线上（8jjr4ydnfd.coze.site）实际连 develop 库**：next.config.ts 内联的连接值取自沙箱环境（develop），product 库连接信息只有用户持有；要切回 product 库，需在平台部署界面配置线上环境变量（或由用户提供 product 库 URL/KEY 更新内联值）后重新部署。线上注册的新账号会落在 develop 库。
+- **develop 库**（dev 预览用）：沙箱进程注入的 `COZE_SUPABASE_URL`（br-hunky-swan-...）指向的库；种子脚本 `scripts/seed.ts` 直接写这里。库内主要是种子任务/学生与测试账号（王雨荷 2026-10-08 早期账号、周书航等种子学生），**不是学生真实练习数据的所在地**。
+- **product 库**（生产 g4g5szpyn9 用）：**学生真实数据所在地**——黄开来、王雨荷等账号、3 个学生项目、20 次 workflow 运行、50 条学习事件（截至 2026-10-14）。只能通过 `exec_sql(env=product)` 操作（仅 SELECT/INSERT 等受限语句）。生产环境变量由平台界面部署的流水线注入，只有用户持有其值。
 - **同步方法**：改种子数据后，跑 `pnpm exec tsx scripts/export-seed-sql.ts` 从 develop 库导出幂等 INSERT SQL（`/tmp/seed-product.sql`），再拆条用 exec_sql 写入 product 库。绝不能凭记忆手写 ID——数据 ID 必须以导出数据为准。
 - 表结构两库一致（同一 drizzle schema 推送）；auth 用户两边独立。
 
