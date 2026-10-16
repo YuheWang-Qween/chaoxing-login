@@ -6,6 +6,8 @@ project_type = "web"
 version = "0.0.35"
 template = "nextjs"
 appliedPatches = []
+project_id = "7697088390600327203"
+app_id = "7697132861370990601"
 
 [preview]
 preview_enable = "enabled"

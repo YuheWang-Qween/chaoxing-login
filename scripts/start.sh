@@ -8,6 +8,7 @@ cd "$PROJECT_DIR"
 PORT="${DEPLOY_RUN_PORT:-5000}"
 export PORT
 export HOSTNAME="0.0.0.0"
+export COZE_PROJECT_ENV=PROD
 
 echo "Starting HTTP service on port ${PORT} for deploy..."
 exec node dist/server.js
