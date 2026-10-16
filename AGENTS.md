@@ -70,7 +70,7 @@
   - `COZE_SUPABASE_URL`：Supabase 项目 URL
   - `COZE_SUPABASE_ANON_KEY`：Supabase 匿名 Key
   - `COZE_SUPABASE_SERVICE_ROLE_KEY`（可选）：服务端 Role Key
-- **超星 OAuth**：需要配置 `CHAOXING_APPID`、`CHAOXING_SECRET`、`CHAOXING_FIDS`、`CHAOXING_REDIRECT_URI`（见 `.env.example`）；线上回调地址已改为 `https://8jjr4ydnfd.coze.site/api/auth/callback/chaoxing`，**需在超星后台同步登记该回调地址**，否则线上超星登录会 redirect_uri mismatch（学号/教师口令登录不受影响）
+- **超星 OAuth**：需要配置 `CHAOXING_APPID`、`CHAOXING_SECRET`、`CHAOXING_FIDS`、`CHAOXING_REDIRECT_URI`（见 `.env.example`）。**回调地址按访问环境分离（2026-10-16 结论）**：超星校验发起的 redirect_uri 与后台登记一致（errorCode 10003=域名未登记），且 FaaS 容器内动态 origin 不可靠（转发后是 0.0.0.0:5000），必须显式——**预览**由 `scripts/dev.sh` 从 `.env` 注入预览域名 `3593e6a4-...dev.coze.site`（超星后台已登记，登录开箱可用）；**线上**由 `next.config.ts` 字面量兜底为 `8jjr4ydnfd.coze.site`（构建容器无该环境变量），**需在超星后台登记 `https://8jjr4ydnfd.coze.site/api/auth/callback/chaoxing` 后线上超星登录才通**；教师口令登录不依赖超星
 
 ## 预览与运行
 
