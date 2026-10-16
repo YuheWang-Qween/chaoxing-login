@@ -11,8 +11,11 @@ function startChaoxingLogin(
   nextPath: string,
   role: 'student' | 'teacher',
 ): NextResponse {
+  // 显式配置的 CHAOXING_REDIRECT_URI 优先；未配置（如线上部署容器）时用请求自身的
+  // origin 生成回调地址，让预览/线上域名各自与超星后台登记保持一致。
   const chaoxing = getChaoxingAuthorizationConfig(
     request.nextUrl.searchParams.get('fid'),
+    `${request.nextUrl.origin}/api/auth/callback/chaoxing`,
   );
   const authorizationUrl = new URL('https://auth.chaoxing.com/connect/oauth2/authorize');
   authorizationUrl.searchParams.set('appid', chaoxing.appid);

@@ -169,10 +169,12 @@ function getChaoxingConfig(): ChaoxingConfig {
   const redirectUri = process.env.CHAOXING_REDIRECT_URI?.trim() ?? '';
   const institutions = parseInstitutions(process.env.CHAOXING_FIDS ?? '');
 
-  if (!appid || !secret || !redirectUri || institutions.length === 0) {
+  // redirectUri 允许为空：部署环境（构建容器拿不到 .env 与平台变量）在发起授权时
+  // 用请求自身的 origin 动态生成回调地址，保证多域名（预览/线上）各自匹配超星后台登记。
+  if (!appid || !secret || institutions.length === 0) {
     throw new ChaoxingLoginError(
       'config_missing',
-      '缺少 CHAOXING_APPID、CHAOXING_SECRET、CHAOXING_REDIRECT_URI 或 CHAOXING_FIDS',
+      '缺少 CHAOXING_APPID、CHAOXING_SECRET 或 CHAOXING_FIDS',
     );
   }
 
@@ -307,10 +309,10 @@ async function fetchIdentity(
  * 超星把 OAuth state 当作机构 FID 使用，发起授权时必须带一个：下拉框模式送用户
  * 选中的（回调会严格按它校验身份），按钮模式送第一个（回调会轮询其余机构）。
  */
-export function getChaoxingAuthorizationConfig(requestedFid: string | null): Pick<
-  ChaoxingConfig,
-  'appid' | 'redirectUri'
-> & { stateFid: string } {
+export function getChaoxingAuthorizationConfig(
+  requestedFid: string | null,
+  fallbackRedirectUri?: string,
+): Pick<ChaoxingConfig, 'appid' | 'redirectUri'> & { stateFid: string } {
   const { appid, redirectUri, institutions } = getChaoxingConfig();
   const requested = requestedFid?.trim();
   // 带了 FID 却不在白名单，说明前端和配置对不上，早点报出来而不是默默换一个。
@@ -321,7 +323,11 @@ export function getChaoxingAuthorizationConfig(requestedFid: string | null): Pic
   if (!requested && requiresInstitutionChoice(institutions)) {
     throw new ChaoxingLoginError('institution_mismatch', '发起登录时必须通过 fid 参数指定机构');
   }
-  return { appid, redirectUri, stateFid: requested || institutions[0].fid };
+  return {
+    appid,
+    redirectUri: redirectUri || fallbackRedirectUri || '',
+    stateFid: requested || institutions[0].fid,
+  };
 }
 
 /**

@@ -11,7 +11,9 @@ const nextConfig: NextConfig = {
     CHAOXING_APPID: "e168f6c597e24286a0f929dd8b877fe6",
     CHAOXING_SECRET: "d2Ua6is4e6Xf048K",
     CHAOXING_FIDS: "1385",
-    CHAOXING_REDIRECT_URI: "https://8jjr4ydnfd.coze.site/api/auth/callback/chaoxing",
+    // 回调地址不内联固定值：预览由 .env 提供（超星后台登记的是预览域名），
+    // 线上为空时在发起授权处按请求 origin 动态生成，避免写死单域名锁死其他环境。
+    CHAOXING_REDIRECT_URI: process.env.CHAOXING_REDIRECT_URI ?? "",
   },
   allowedDevOrigins: ['*.dev.coze.site'],
   images: {
