@@ -243,6 +243,7 @@ function WorkshopContent({
             requirement={requirement}
             initialGraph={initialGraph}
             readOnly={readOnly}
+            isTeacherView={isTeacherView}
             initialExecutions={initialExecutions}
             onSubmitClick={() => setSubmitOpen(true)}
           />

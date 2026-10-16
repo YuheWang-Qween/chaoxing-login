@@ -56,6 +56,7 @@ export interface BuildPhaseProps {
   requirement: RequirementInfo | null;
   initialGraph: WFGraph;
   readOnly: boolean;
+  isTeacherView?: boolean;
   initialExecutions: ExecutionInfo[];
   onSubmitClick: () => void;
 }
@@ -97,6 +98,7 @@ function BuildPhaseInner({
   requirement,
   initialGraph,
   readOnly,
+  isTeacherView = false,
   initialExecutions,
   onSubmitClick,
 }: BuildPhaseProps) {
@@ -266,7 +268,7 @@ function BuildPhaseInner({
   const inputNodes = nodes.filter((n) => n.data.nodeType === 'input');
 
   async function runPreview() {
-    if (running || readOnly) return;
+    if (running || (readOnly && !isTeacherView)) return;
     if (errorIssues.length > 0) {
       setIssuesOpen(true);
       return;
@@ -406,7 +408,7 @@ function BuildPhaseInner({
             <Button
               size="sm"
               onClick={() => void runPreview()}
-              disabled={running || readOnly || nodes.length === 0}
+              disabled={running || (readOnly && !isTeacherView) || nodes.length === 0}
               className="h-8 bg-success text-xs hover:bg-success/85"
             >
               <Play className="mr-1 h-3.5 w-3.5" />
@@ -583,6 +585,7 @@ function BuildPhaseInner({
         inputValues={inputValues}
         onInputChange={(nodeId, value) => setInputValues((prev) => ({ ...prev, [nodeId]: value }))}
         readOnly={readOnly}
+        isTeacherView={isTeacherView}
         running={running}
         onRun={() => void runPreview()}
         result={lastResult}
@@ -864,6 +867,7 @@ function ExecutionDrawer({
   inputValues,
   onInputChange,
   readOnly,
+  isTeacherView = false,
   running,
   onRun,
   result,
@@ -876,6 +880,7 @@ function ExecutionDrawer({
   inputValues: Record<string, string>;
   onInputChange: (nodeId: string, value: string) => void;
   readOnly: boolean;
+  isTeacherView?: boolean;
   running: boolean;
   onRun: () => void;
   result: ExecResult | null;
@@ -916,6 +921,11 @@ function ExecutionDrawer({
         <div className="flex min-h-0 flex-1">
           <div className="w-36 shrink-0 overflow-y-auto border-r border-border p-3 sm:w-56">
             <div className="mb-2 text-[10px] uppercase tracking-wide text-muted-foreground">模拟使用者输入</div>
+            {isTeacherView && (
+              <p className="mb-2 text-[10px] leading-relaxed text-muted-foreground">
+                教师试跑：不会记录运行历史，也不影响学生数据。
+              </p>
+            )}
             {inputNodes.length === 0 ? (
               <p className="text-[11px] leading-relaxed text-muted-foreground">
                 流程中还没有「信息输入」节点。添加后可以在这里模拟使用者的输入，运行你的产品。
@@ -930,7 +940,7 @@ function ExecutionDrawer({
                     <Input
                       type={n.data.config.varType === 'text' ? 'text' : 'number'}
                       value={inputValues[n.id] ?? String(n.data.config.defaultValue ?? '')}
-                      disabled={readOnly}
+                      disabled={readOnly && !isTeacherView}
                       onChange={(e) => onInputChange(n.id, e.target.value)}
                       className="h-7 border-border text-xs"
                     />
@@ -939,7 +949,7 @@ function ExecutionDrawer({
                 <Button
                   size="sm"
                   onClick={onRun}
-                  disabled={running || readOnly}
+                  disabled={running || (readOnly && !isTeacherView)}
                   className="h-7 w-full bg-success text-xs hover:bg-success/85"
                 >
                   <Play className="mr-1 h-3 w-3" />
