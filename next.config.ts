@@ -11,9 +11,11 @@ const nextConfig: NextConfig = {
     CHAOXING_APPID: "e168f6c597e24286a0f929dd8b877fe6",
     CHAOXING_SECRET: "d2Ua6is4e6Xf048K",
     CHAOXING_FIDS: "1385",
-    // 回调地址不内联固定值：预览由 .env 提供（超星后台登记的是预览域名），
-    // 线上为空时在发起授权处按请求 origin 动态生成，避免写死单域名锁死其他环境。
-    CHAOXING_REDIRECT_URI: process.env.CHAOXING_REDIRECT_URI ?? "",
+    // 回调地址按访问环境分离：预览由 dev.sh 注入 .env 里的预览域名（超星后台已登记）；
+    // 线上构建容器没有该环境变量，落到线上域名字面量（需在超星后台登记线上域名）。
+    // 容器内动态 origin 不可用（FaaS 转发后是 0.0.0.0:5000），故线上必须显式。
+    CHAOXING_REDIRECT_URI:
+      process.env.CHAOXING_REDIRECT_URI ?? "https://8jjr4ydnfd.coze.site/api/auth/callback/chaoxing",
   },
   allowedDevOrigins: ['*.dev.coze.site'],
   images: {
